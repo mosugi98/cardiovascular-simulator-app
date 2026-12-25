@@ -1,19 +1,173 @@
 import { h } from '../dom.js';
-import { createSim } from '../../engine/sim.js';
+import { MODES, CHALLENGE_SIM_MIN_PER_SEC, createSim, advance, perform, finish, menuFor } from '../../engine/sim.js';
+import { startTraces } from '../ecg.js';
+import { renderEcg12 } from '../ecg12.js';
+import { startEchoRenderer } from '../echo.js';
+import { createAudio } from '../audio.js';
+import { ask, suggestedQuestion } from '../history.js';
 import { createStage } from './stage.js';
+import { createSheet } from './sheet.js';
 
-export function renderPhotoPlay(def, mode, { show, onLeave }) {
+const audio = createAudio();
+
+export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   const s = createSim(def, mode);
   const ui = { attached: false };
-  const stage = createStage(def.photo, (z) => stage.say('Info', z.name));
+  const sheet = createSheet();
+  let ended = false;
+  let spoken = null; // { who, text } from the last action; cleared by the next patient change
+  let lastLine = '';
+  let doneTimer = null;
+  const clock = h('span', { class: 'ph-clock' });
+  const stage = createStage(def.photo, pick);
+
+  const button = (label, onClick, cls) => h('button', { type: 'button', class: cls, onClick }, label);
+
   function update() {
     const code = def.photo.pickScene(s, ui);
     stage.show(code, def.photo.hotspots(code));
-    stage.say('Pasien', def.photo.patientLine(s));
+    stage.setMonitor(def.photo.monitorScreen(code), ui.attached
+      ? `${Math.round(s.vitals.hr)}  ${Math.round(s.vitals.spo2)}%\n${Math.round(s.vitals.sbp)}/${Math.round(s.vitals.dbp)}` : '');
+    clock.textContent = `Menit ${Math.floor(s.t)}`;
+    const line = def.photo.patientLine(s);
+    if (line !== lastLine) { lastLine = line; spoken = null; }
+    if (spoken) stage.say(spoken.who, spoken.text);
+    else stage.say('Pasien', line);
+    if (s.status !== 'active' && !ended) {
+      ended = true;
+      sheet.close();
+      doneTimer = setTimeout(() => onDone(s), 2500);
+    }
   }
+
+  /** Carry out an action, then let the learner read the result only if they open it. */
+  function act(id, opts = {}) {
+    if (s.status !== 'active') return;
+    const r = perform(def, s, id, opts);
+    if (!r.ok) { spoken = { who: 'Info', text: 'Tindakan itu tidak tersedia sekarang.' }; update(); return; }
+    const failed = /^The patient deteriorated/.test(r.entry.text ?? '');
+    spoken = { who: 'Perawat', text: 'Sudah dikerjakan, Dok.' };
+    update();
+    if (ended) return;
+    if (id === 'ecg12' && !failed) return showEcg(r.entry);
+    if (id === 'echo' && !failed) return showEcho();
+    sheet.open(opts.label ?? r.entry.label, h('p', {}, r.entry.text), sound(id, opts.area));
+  }
+
+  function sound(id, area) {
+    if (id !== 'heartSounds' && id !== 'lungs') return null;
+    return button('▶ Dengarkan (simulasi)', () => {
+      const snd = def.sounds(s, area);
+      if (id === 'heartSounds') audio.playHeart(snd.heart, s.vitals.hr);
+      else audio.playLungs(snd.lungs);
+    });
+  }
+
+  function showEcg(entry) {
+    const canvas = h('canvas', { class: 'paper', role: 'img', 'aria-label': `EKG 12 sadapan. ${entry.text}` });
+    sheet.open('EKG 12 sadapan', h('div', { class: 'ph-scroll', tabindex: '0' }, canvas),
+      h('details', {}, h('summary', {}, 'Bacaan'), h('p', {}, entry.text)));
+    renderEcg12(canvas, { rhythm: s.rhythm, hr: s.vitals.hr, ecg: { ...s.ecg }, heading: `Menit ${Math.floor(entry.t)}` });
+  }
+
+  function showEcho() {
+    const canvas = h('canvas', { class: 'echo', role: 'img', 'aria-label': def.echo(s).caption });
+    sheet.open('Echo', canvas, h('details', {}, h('summary', {}, 'Bacaan'), h('p', {}, def.echo(s).caption)));
+    const r = startEchoRenderer(canvas, () => ({ echo: def.echo(s), hr: s.vitals.hr, rhythm: s.rhythm, frozen: false }));
+    sheet.onClose(() => r.stop());
+  }
+
+  function showMonitor() {
+    if (!ui.attached) {
+      sheet.open('Monitor', button('Pasang monitor', () => {
+        ui.attached = true;
+        spoken = { who: 'Perawat', text: 'Monitor terpasang, Dok.' };
+        sheet.close();
+        update();
+      }, 'primary'));
+      return;
+    }
+    const ecg = h('canvas', { class: 'ecg', role: 'img', 'aria-label': 'Gelombang EKG' });
+    const pleth = h('canvas', { class: 'pleth', 'aria-hidden': 'true' });
+    const v = s.vitals;
+    sheet.open('Monitor',
+      h('p', { class: 'ph-vitals' }, `HR ${Math.round(v.hr)} · TD ${Math.round(v.sbp)}/${Math.round(v.dbp)} · SpO2 ${Math.round(v.spo2)}% · RR ${Math.round(v.rr)}`),
+      h('div', { class: 'ph-traces' }, ecg, pleth));
+    const t = startTraces([{ canvas: ecg, color: '#4be38f', kind: 'ecg' }, { canvas: pleth, color: '#5ed4f0', kind: 'pleth' }],
+      () => ({ rhythm: s.rhythm, hr: s.vitals.hr, ecg: s.ecg, pulsePressure: s.vitals.sbp - s.vitals.dbp }));
+    sheet.onClose(() => t.stop());
+  }
+
+  function showPatient() {
+    const img = h('img', { src: `${def.photo.dir}${def.photo.pickCloseup(s)}.webp`, alt: 'Pasien dari dekat (simulasi)' });
+    img.style.setProperty('--breath', `${Math.max(1.2, 60 / Math.max(6, s.vitals.rr))}s`);
+    const sites = def.photo.sites.map((z) => h('button', {
+      type: 'button', class: 'ph-site', 'aria-label': z.name, style: `left:${z.x}%;top:${z.y}%`,
+      onClick: () => act(z.action, z.area ? { area: z.area, label: z.name } : {}),
+    }));
+    sheet.open('Pasien',
+      h('div', { class: 'ph-close' }, h('div', { class: 'ph-full' }, img, sites)),
+      h('div', { class: 'ph-row' }, button('Raba nadi', () => act('pulses')), button('Anamnesis', showHistory)));
+  }
+
+  function showHistory() {
+    const answer = h('p', { class: 'ph-answer', 'aria-live': 'polite' });
+    sheet.open('Anamnesis', h('div', { class: 'ph-grid' }, def.history.chips.map((id) => button(suggestedQuestion(id), () => {
+      const r = ask(def, s, suggestedQuestion(id));
+      if (!r) return;
+      if (r.understood) perform(def, s, 'history', { label: r.question, text: `${r.speaker}: ${r.text}` });
+      answer.textContent = r.text;
+      update();
+    }))), answer);
+  }
+
+  function showActions(title, kind) {
+    sheet.open(title, h('div', { class: 'ph-grid' },
+      menuFor(mode).filter((a) => a.kind === kind).map((a) => button(a.label, () => act(a.id)))));
+  }
+
+  function pick(z) {
+    if (s.status !== 'active') return;
+    if (z.id === 'patient') return showPatient();
+    if (z.id === 'monitor') return showMonitor();
+    if (z.id === 'ecg') return act('ecg12');
+    if (z.id === 'cart') return showActions('Obat dan tindakan', 'treat');
+    if (z.id === 'doctor') return showActions('Pemeriksaan penunjang', 'test');
+    spoken = z.id === 'wife'
+      ? { who: 'Istri', text: 'Dok, suami saya kenapa?' }
+      : { who: 'Perawat', text: `TD ${Math.round(s.vitals.sbp)}/${Math.round(s.vitals.dbp)}, nadi ${Math.round(s.vitals.hr)}, saturasi ${Math.round(s.vitals.spo2)} persen.` };
+    update();
+  }
+
+  const help = h('button', { type: 'button', 'aria-pressed': 'false', onClick: () => {
+    const on = stage.el.classList.toggle('ph-help');
+    help.setAttribute('aria-pressed', String(on));
+  } }, '?');
+  help.setAttribute('aria-label', 'Tandai objek yang bisa disentuh');
+
   show(def.name, h('div', { class: 'ph' },
-    h('div', { class: 'ph-hud' }, h('button', { type: 'button', onClick: onLeave }, 'Keluar')),
-    stage.el));
+    h('div', { class: 'ph-hud' },
+      button('Keluar', onLeave), clock, help,
+      button('📞 Cath lab', () => act('cathLab')),
+      mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : null,
+      button('Selesai', () => { finish(def, s); update(); }, 'danger')),
+    stage.el,
+    h('p', { class: 'small muted' }, 'Simulasi belajar. Isi klinis belum ditinjau dokter.'),
+    sheet.el));
+
+  let last = performance.now();
+  const timer = mode === MODES.CHALLENGE ? setInterval(() => {
+    const now = performance.now();
+    const dt = (now - last) / 1000;
+    last = now;
+    if (s.status === 'active' && !document.hidden) { advance(def, s, Math.min(dt, 1) * CHALLENGE_SIM_MIN_PER_SEC); update(); }
+  }, 200) : null;
+
   update();
-  return () => {};
+  return () => {
+    if (timer) clearInterval(timer);
+    if (doneTimer) clearTimeout(doneTimer);
+    sheet.close();
+    audio.stop();
+  };
 }

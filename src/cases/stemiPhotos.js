@@ -68,13 +68,13 @@ export const PHOTO = Object.freeze({
   // Listening and feeling sites on the close-up. The patient's right is on the viewer's left.
   sites: Object.freeze([
     { id: 'face', name: 'Wajah dan keadaan umum', action: 'inspect', x: 51, y: 31 },
-    { id: 'neck', name: 'JVP', action: 'jvp', x: 40, y: 51 },
+    { id: 'neck', name: 'JVP', action: 'jvp', x: 38, y: 57 },
     { id: 'aortic', name: 'Area aorta', action: 'heartSounds', area: 'aortic', x: 43, y: 68 },
     { id: 'pulmonic', name: 'Area pulmonal', action: 'heartSounds', area: 'pulmonic', x: 58, y: 68 },
     { id: 'tricuspid', name: 'Area trikuspid', action: 'heartSounds', area: 'tricuspid', x: 54, y: 83 },
     { id: 'mitral', name: 'Apeks (mitral)', action: 'heartSounds', area: 'mitral', x: 68, y: 92 },
-    { id: 'lung-ur', name: 'Paru kanan atas', action: 'lungs', area: 'upper', x: 28, y: 63 },
-    { id: 'lung-ul', name: 'Paru kiri atas', action: 'lungs', area: 'upper', x: 73, y: 63 },
+    { id: 'lung-ur', name: 'Paru kanan atas', action: 'lungs', area: 'upper', x: 28, y: 69 },
+    { id: 'lung-ul', name: 'Paru kiri atas', action: 'lungs', area: 'upper', x: 73, y: 69 },
     { id: 'lung-lr', name: 'Paru kanan bawah', action: 'lungs', area: 'lower', x: 21, y: 88 },
     { id: 'lung-ll', name: 'Paru kiri bawah', action: 'lungs', area: 'lower', x: 85, y: 85 },
   ]),
