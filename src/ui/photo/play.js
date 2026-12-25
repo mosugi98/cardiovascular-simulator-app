@@ -75,7 +75,9 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
 
   function showEcg(entry) {
     const canvas = h('canvas', { class: 'paper', role: 'img', 'aria-label': `EKG 12 sadapan. ${entry.text}` });
-    sheet.open('EKG 12 sadapan', h('div', { class: 'ph-scroll', tabindex: '0' }, canvas),
+    const paper = h('div', { class: 'ph-scroll', tabindex: '0' }, canvas);
+    const zoom = h('button', { type: 'button', 'aria-pressed': 'false', onClick: () => zoom.setAttribute('aria-pressed', String(paper.classList.toggle('zoom'))) }, '🔍 Perbesar');
+    sheet.open('EKG 12 sadapan', paper, zoom,
       h('details', {}, h('summary', {}, 'Bacaan'), h('p', {}, entry.text)));
     renderEcg12(canvas, { rhythm: s.rhythm, hr: s.vitals.hr, ecg: { ...s.ecg }, heading: `Menit ${Math.floor(entry.t)}` });
   }
@@ -137,6 +139,24 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
       menuFor(mode).filter((a) => a.kind === kind).map((a) => button(a.label, () => act(a.id)))));
   }
 
+  const endNow = () => { sheet.close(); finish(def, s); update(); };
+
+  /** The 30 outcome points need a stable patient, so say so before the case is closed. */
+  function askFinish() {
+    if (s.status !== 'active') return;
+    const coming = s.flags.pciAt != null; // the cath lab is on its way, so time alone can finish the job
+    const wait = () => {
+      sheet.close();
+      for (let i = 0; i < 24 && s.status === 'active'; i++) advance(def, s, 5);
+      update();
+    };
+    sheet.open('Pasien belum stabil',
+      h('p', {}, 'Jika selesai sekarang, nilai hasil (30 poin) tidak diberikan.'),
+      h('div', { class: 'ph-grid' },
+        coming ? button('Tunggu hasil tindakan', wait, 'primary') : button('Lanjutkan kasus', () => sheet.close(), 'primary'),
+        button('Selesai sekarang', endNow, 'danger')));
+  }
+
   function pick(z) {
     if (s.status !== 'active') return;
     scape.cue('paper');
@@ -170,7 +190,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
       button('Keluar', onLeave), clock, help, mute,
       button('📞 Cath lab', () => act('cathLab')),
       mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : null,
-      button('Selesai', () => { finish(def, s); update(); }, 'danger')),
+      button('Selesai', askFinish, 'danger')),
     stage.el,
     h('p', { class: 'small muted' }, 'Simulasi belajar. Isi klinis belum ditinjau dokter.'),
     sheet.el));
