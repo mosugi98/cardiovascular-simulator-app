@@ -48,7 +48,7 @@ function show(titleText, ...content) {
   window.scrollTo(0, 0);
 }
 
-const notReviewed = () => h('p', { class: 'notice', role: 'note' }, NOT_REVIEWED);
+const notReviewed = (lang) => h('p', { class: 'notice', role: 'note' }, lang === 'id' ? 'Simulasi belajar. Isi klinis belum ditinjau dokter. Jangan dipakai untuk pasien sungguhan.' : NOT_REVIEWED);
 const personLine = (c) => `${c.person.age}-year-old ${c.person.sex}`;
 
 /* ---------- routing ---------- */
@@ -194,6 +194,8 @@ function renderList() {
 
 /* ---------- choose a mode ---------- */
 function renderIntro(def) {
+  const id = def.lang === 'id';
+  const t = (english, indonesian) => (id ? indonesian : english);
   const radio = (value, title, text, checked) => h('label', { class: 'choice' },
     h('input', { type: 'radio', name: 'mode', value, checked }),
     h('span', {}, h('strong', {}, title), h('br'), h('span', { class: 'muted' }, text)));
@@ -203,17 +205,17 @@ function renderIntro(def) {
     location.hash = `#/play/${def.id}/${mode}`;
   } },
   h('fieldset', {},
-    h('legend', {}, 'Choose a mode'),
-    radio(MODES.LEARNING, 'Learning mode', 'Turn-based. Time moves only when you act, and each action costs minutes. Calmer, and best for first attempts.', true),
-    radio(MODES.CHALLENGE, 'Challenge mode', 'Real-time. A clock runs and the patient changes as you think. Delays hurt the patient. You can pause.', false)),
+    h('legend', {}, t('Choose a mode', 'Pilih mode')),
+    radio(MODES.LEARNING, t('Learning mode', 'Mode belajar'), t('Turn-based. Time moves only when you act, and each action costs minutes. Calmer, and best for first attempts.', 'Waktu hanya berjalan saat Anda bertindak. Lebih tenang, cocok untuk percobaan pertama.'), true),
+    radio(MODES.CHALLENGE, t('Challenge mode', 'Mode tantangan'), t('Real-time. A clock runs and the patient changes as you think. Delays hurt the patient. You can pause.', 'Waktu berjalan terus dan pasien berubah saat Anda berpikir. Keterlambatan merugikan pasien.'), false)),
   h('div', { class: 'row-actions' },
-    h('button', { type: 'submit', class: 'primary' }, 'Start case'),
-    h('button', { type: 'button', onClick: () => { location.hash = '#/'; } }, 'Back to cases')));
+    h('button', { type: 'submit', class: 'primary' }, t('Start case', 'Mulai kasus')),
+    h('button', { type: 'button', onClick: () => { location.hash = '#/'; } }, t('Back to cases', 'Kembali ke daftar kasus'))));
 
   show(def.name,
-    h('p', { class: 'muted small' }, `Bay ${def.person.bay}. ${def.prefix}-${def.caseNumber}. Triage ${def.triage.level}: ${def.triage.label}.`),
-    notReviewed(),
-    h('h2', {}, 'The probandus'),
+    h('p', { class: 'muted small' }, `Bay ${def.person.bay}. ${def.prefix}-${def.caseNumber}. ${t('Triage', 'Triase')} ${def.triage.level}: ${def.triage.label}.`),
+    notReviewed(def.lang),
+    h('h2', {}, t('The probandus', 'Pasien')),
     h('p', {}, def.patient),
     h('p', { class: 'handover' }, def.handover),
     form);
@@ -733,7 +735,7 @@ function renderDebrief(def, mode, s) {
   const missed = d.missed;
 
   show(d.outcome,
-    notReviewed(),
+    notReviewed(def.lang),
     h('p', {}, d.reason),
     h('p', { class: 'score' }, w.score(d.score)),
     h('p', { class: 'muted small' }, w.breakdown(d.breakdown)),

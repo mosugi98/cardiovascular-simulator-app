@@ -127,7 +127,7 @@ test('every treatment and key action has a guideline source (or is explicitly so
 test('every case shows the "not clinically reviewed" notice text in the app code', () => {
   const app = fs.readFileSync(path.join(root, 'src', 'ui', 'app.js'), 'utf8');
   assert.match(app, /has not been clinically reviewed/);
-  const uses = (app.match(/notReviewed\(\)/g) ?? []).length;
+  const uses = (app.match(/notReviewed\([^)]*\)/g) ?? []).length;
   assert.ok(uses >= 4, 'notice is used on list, intro, play and debrief');
 });
 

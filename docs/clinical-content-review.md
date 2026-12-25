@@ -338,6 +338,8 @@ QRS width factor: 2.2.
 - Pasien stabil bila arteri terbuka dan keparahan 0,2 atau kurang. Pasien meninggal bila keparahan mencapai 1.
 - Nitrogliserin menurunkan sistolik 12 mmHg selama 30 menit, dan menambah keparahan 0,08 bila sistolik di bawah 100.
 - Metoprolol IV netral kecuali keparahan di atas 0,6 atau sistolik di bawah 100, yang menambah keparahan 0,06.
+- Di adegan foto, arteri baru dibuka setelah keluarga menyetujui PCI.
+- Dosis yang dianggap benar di adegan foto: aspirin 320 mg dikunyah, heparin 70 U/kgBB bolus IV, ticagrelor 180 mg oral, nitrogliserin 0,4 mg sublingual, metoprolol 5 mg IV. Dosis atau rute lain yang tetap diberikan dinilai membahayakan.
 
 ### Treatments
 

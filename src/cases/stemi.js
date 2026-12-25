@@ -4,6 +4,7 @@ import * as R from './results/stemi.js';
 import { PHOTO } from './stemiPhotos.js';
 import { unindicated, UNSAFE_UNLESS_INDICATED } from './shared.js';
 import { LABELS, TEXT, SAY } from './stemiText.js';
+import { TEAM } from './stemiTeam.js';
 
 export const P = {
   startSeverity: 0.35,
@@ -51,6 +52,7 @@ export default {
   text: TEXT,
   monitorLead: 'V2',
   photo: PHOTO,
+  team: TEAM,
   deathRhythm: 'vf',
   params: P,
 
@@ -122,7 +124,7 @@ export default {
 
   events(s) {
     const f = s.flags;
-    if (f.pciAt != null && !f.reperfused && s.t >= f.pciAt) {
+    if (f.pciAt != null && !f.reperfused && s.t >= f.pciAt && (!f.needConsent || f.consent)) {
       f.reperfused = true;
       return ['PCI primer selesai: arteri LAD yang tersumbat sudah terbuka. Nyeri dadanya berkurang.'];
     }
@@ -219,5 +221,7 @@ export default {
     'Pasien stabil bila arteri terbuka dan keparahan 0,2 atau kurang. Pasien meninggal bila keparahan mencapai 1.',
     'Nitrogliserin menurunkan sistolik 12 mmHg selama 30 menit, dan menambah keparahan 0,08 bila sistolik di bawah 100.',
     'Metoprolol IV netral kecuali keparahan di atas 0,6 atau sistolik di bawah 100, yang menambah keparahan 0,06.',
+    'Di adegan foto, arteri baru dibuka setelah keluarga menyetujui PCI.',
+    'Dosis yang dianggap benar di adegan foto: aspirin 320 mg dikunyah, heparin 70 U/kgBB bolus IV, ticagrelor 180 mg oral, nitrogliserin 0,4 mg sublingual, metoprolol 5 mg IV. Dosis atau rute lain yang tetap diberikan dinilai membahayakan.',
   ],
 };

@@ -13,6 +13,11 @@ const audio = createAudio();
 
 export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   const s = createSim(def, mode);
+  s.flags.needConsent = true; // here the family is asked before the artery is opened
+  s.flags.comms = []; // how orders and conversations went, for the debrief
+  const seen = new Set(); // what the nurse has already reported
+  let asked = null; // the family question last put on screen
+  let holdUntil = 0; // a reply stays on screen this long before the next question
   const ui = { attached: false };
   const sheet = createSheet();
   const scape = createSoundscape();
@@ -34,6 +39,13 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     clock.textContent = `Menit ${Math.floor(s.t)}`;
     const line = def.photo.patientLine(s);
     if (line !== lastLine) { lastLine = line; spoken = null; }
+    // Unprompted: the nurse reports a change first, then the wife asks.
+    const alert = def.team.nurseAlert(s, seen);
+    const family = def.team.pendingFamily(s);
+    if (alert) spoken = { who: 'Perawat', text: alert };
+    else if (family && family.id !== asked && performance.now() >= holdUntil) { asked = family.id; spoken = { who: 'Istri', text: family.ask }; }
+    ask.hidden = !family && !needsConsent();
+    ask.textContent = consentDue() || !family ? '✍️ Minta persetujuan' : '💬 Jawab istri';
     const { who, text } = spoken ?? { who: 'Pasien', text: line };
     stage.say(who, text);
     scape.update(soundPlan(s, ui));
@@ -45,17 +57,88 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     }
   }
 
+  const say = (who, text) => { spoken = { who, text }; holdUntil = performance.now() + 5000; update(); };
+  const note = (kind, good) => s.flags.comms.push({ kind, good, t: s.t });
+  const wait1 = () => { if (mode === MODES.LEARNING) advance(def, s, 1); };
+  const needsConsent = () => s.flags.pciAt != null && !s.flags.consent;
+  const consentDue = () => needsConsent() && s.t >= s.flags.pciAt; // the cath lab is now waiting for it
+  /** A sheet with one short answer per button. */
+  const choose = (title, options, onPick) => sheet.open(title,
+    h('div', { class: 'ph-list' }, options.map((opt) => button(opt.text, () => onPick(opt)))));
+
+  /** A drug order: dose, route, the nurse's read-back, then the doctor confirms. */
+  function order(id) {
+    if (s.status !== 'active') return;
+    const spec = def.team.ORDERS[id];
+    const name = def.labels[id];
+    const readBack = (dose, route) => {
+      const wrong = dose && !(dose.good && route.good);
+      const doubt = wrong ? 'Dok, dosis atau rutenya tidak lazim. Tetap diberikan?' : def.team.caution(def, s, id);
+      const what = dose ? `${name} ${dose.text}, ${route.text.toLowerCase()}` : name;
+      sheet.open('Perawat',
+        h('p', { class: 'ph-answer' }, doubt ?? `${what}, ya Dok?`),
+        h('div', { class: 'ph-grid' },
+          button(doubt ? 'Batal, ganti' : 'Koreksi', () => { if (doubt) note('order', true); spec ? order(id) : sheet.close(); }, doubt ? 'primary' : ''),
+          button(doubt ? 'Tetap berikan' : 'Ya, berikan', () => {
+            sheet.close();
+            note('order', !doubt);
+            act(id, { quiet: true, ...(wrong ? { wrong: `Dosis atau rute keliru: ${what}.` } : {}) });
+            if (!ended) say('Perawat', `${what} sudah masuk, Dok.`);
+          }, doubt ? 'danger' : 'primary')));
+    };
+    if (!spec) return readBack();
+    choose(`${name}: dosis?`, spec.doses, (dose) => choose(`${name}: rute?`, spec.routes, (route) => readBack(dose, route)));
+  }
+
+  function callCathLab() {
+    if (s.status !== 'active') return;
+    if (s.flags.pciAt != null) return say('Cath lab', 'Tim sudah jalan, Dok.');
+    scape.cue('phone');
+    choose(def.team.CALL.ask, def.team.CALL.options, (opt) => {
+      sheet.close();
+      const noEcg = !s.log.some((e) => e.id === 'ecg12');
+      note('call', opt.good && !noEcg);
+      if (!opt.good || noEcg) { wait1(); return say('Cath lab', opt.good ? 'EKG-nya belum ada, Dok. Rekam dulu.' : opt.reply); }
+      act('cathLab', { quiet: true });
+      if (!ended) say('Cath lab', opt.reply);
+    });
+  }
+
+  function answerFamily() {
+    if (consentDue()) return consent();
+    const m = def.team.pendingFamily(s);
+    if (!m) return needsConsent() ? consent() : say('Istri', 'Tolong suami saya, Dok.');
+    choose(m.ask, m.options, (opt) => {
+      sheet.close();
+      s.flags.answered = [...(s.flags.answered ?? []), m.id];
+      note('family', opt.good);
+      say('Istri', opt.reply);
+    });
+  }
+
+  function consent(step = 0) {
+    const q = def.team.CONSENT[step];
+    choose(q.ask, q.options, (opt) => {
+      note('consent', opt.good);
+      if (!opt.good) { sheet.close(); wait1(); return say('Istri', 'Saya belum mengerti, Dok. Jelaskan lagi.'); }
+      if (step + 1 < def.team.CONSENT.length) return consent(step + 1);
+      sheet.close();
+      s.flags.consent = true;
+      say('Istri', 'Baik, Dok. Kami setuju. Lakukan saja.');
+    });
+  }
+
   /** Carry out an action, then let the learner read the result only if they open it. */
   function act(id, opts = {}) {
     if (s.status !== 'active') return;
     const r = perform(def, s, id, opts);
     if (!r.ok) { spoken = { who: 'Info', text: 'Tindakan itu tidak tersedia sekarang.' }; update(); return; }
     const failed = r.entry.text === def.text.deteriorated;
-    spoken = { who: 'Perawat', text: 'Sudah dikerjakan, Dok.' };
+    spoken = id === 'wait' ? null : { who: 'Perawat', text: 'Sudah dikerjakan, Dok.' };
     const cue = id === 'ecg12' ? 'ecg' : id === 'cathLab' ? 'phone' : r.entry.kind === 'treat' ? 'drug' : null;
     if (cue) scape.cue(cue);
     update();
-    if (ended) return;
+    if (ended || opts.quiet) return;
     if (id === 'ecg12' && !failed) return showEcg(r.entry);
     if (id === 'echo' && !failed) return showEcho();
     sheet.open(opts.label ?? r.entry.label, h('p', {}, r.entry.text), sound(id, opts.area));
@@ -135,7 +218,8 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
 
   function showActions(title, kind) {
     sheet.open(title, h('div', { class: 'ph-grid' },
-      menuFor(mode).filter((a) => a.kind === kind).map((a) => button(def.labels[a.id] ?? a.label, () => act(a.id)))));
+      menuFor(mode).filter((a) => a.kind === kind).map((a) => button(def.labels[a.id] ?? a.label,
+        () => (a.id === 'cathLab' ? callCathLab() : kind === 'treat' && a.id !== 'wait' ? order(a.id) : act(a.id))))));
   }
 
   const endNow = () => { sheet.close(); finish(def, s); update(); };
@@ -143,7 +227,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   /** The 30 outcome points need a stable patient, so say so before the case is closed. */
   function askFinish() {
     if (s.status !== 'active') return;
-    const coming = s.flags.pciAt != null; // the cath lab is on its way, so time alone can finish the job
+    const coming = s.flags.pciAt != null && s.flags.consent; // then time alone can finish the job
     const wait = () => {
       sheet.close();
       for (let i = 0; i < 24 && s.status === 'active'; i++) advance(def, s, 5);
@@ -152,7 +236,8 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     sheet.open('Pasien belum stabil',
       h('p', {}, 'Jika selesai sekarang, nilai hasil (30 poin) tidak diberikan.'),
       h('div', { class: 'ph-grid' },
-        coming ? button('Tunggu hasil tindakan', wait, 'primary') : button('Lanjutkan kasus', () => sheet.close(), 'primary'),
+        coming ? button('Tunggu hasil tindakan', wait, 'primary')
+          : needsConsent() ? button('Minta persetujuan', () => consent(), 'primary') : button('Lanjutkan kasus', () => sheet.close(), 'primary'),
         button('Selesai sekarang', endNow, 'danger')));
   }
 
@@ -164,11 +249,12 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     if (z.id === 'ecg') return act('ecg12');
     if (z.id === 'cart') return showActions('Obat dan tindakan', 'treat');
     if (z.id === 'doctor') return showActions('Pemeriksaan penunjang', 'test');
-    spoken = z.id === 'wife'
-      ? { who: 'Istri', text: 'Dok, suami saya kenapa?' }
-      : { who: 'Perawat', text: `TD ${Math.round(s.vitals.sbp)}/${Math.round(s.vitals.dbp)}, nadi ${Math.round(s.vitals.hr)}, saturasi ${Math.round(s.vitals.spo2)} persen.` };
+    if (z.id === 'wife') return answerFamily();
+    spoken = { who: 'Perawat', text: `TD ${Math.round(s.vitals.sbp)}/${Math.round(s.vitals.dbp)}, nadi ${Math.round(s.vitals.hr)}, saturasi ${Math.round(s.vitals.spo2)} persen.` };
     update();
   }
+
+  const ask = h('button', { type: 'button', class: 'primary ph-ask', onClick: answerFamily });
 
   const help = h('button', { type: 'button', 'aria-pressed': 'false', onClick: () => {
     const on = stage.el.classList.toggle('ph-help');
@@ -187,9 +273,10 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   show(def.name, h('div', { class: 'ph' },
     h('div', { class: 'ph-hud' },
       button('Keluar', onLeave), clock, help, mute,
-      button('📞 Cath lab', () => act('cathLab')),
+      button('📞 Cath lab', callCathLab),
       mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : null,
       button('Selesai', askFinish, 'danger')),
+    ask,
     stage.el,
     h('p', { class: 'small muted' }, 'Simulasi belajar. Isi klinis belum ditinjau dokter.'),
     sheet.el));

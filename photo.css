@@ -33,3 +33,7 @@
 .ph-sheet canvas.echo { width: 100%; aspect-ratio: 4 / 3; background: #000; }
 @keyframes ph-breath { 50% { transform: scale(1.012); } }
 @media (prefers-reduced-motion: reduce) { .ph-close img { animation: none; } }
+.ph-list { display: grid; gap: 8px; }
+.ph-list button { text-align: left; }
+.ph-ask { width: 100%; min-height: 44px; margin-bottom: 4px; }
+.ph-ask[hidden] { display: none; }
