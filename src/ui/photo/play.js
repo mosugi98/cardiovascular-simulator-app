@@ -7,6 +7,7 @@ import { createAudio } from '../audio.js';
 import { ask, suggestedQuestion } from '../history.js';
 import { createStage } from './stage.js';
 import { createSheet } from './sheet.js';
+import { createSoundscape, soundPlan } from './soundscape.js';
 
 const audio = createAudio();
 
@@ -14,10 +15,12 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   const s = createSim(def, mode);
   const ui = { attached: false };
   const sheet = createSheet();
+  const scape = createSoundscape();
   let ended = false;
   let spoken = null; // { who, text } from the last action; cleared by the next patient change
   let lastLine = '';
   let doneTimer = null;
+  let hushTimer = null;
   const clock = h('span', { class: 'ph-clock' });
   const stage = createStage(def.photo, pick);
 
@@ -31,12 +34,14 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     clock.textContent = `Menit ${Math.floor(s.t)}`;
     const line = def.photo.patientLine(s);
     if (line !== lastLine) { lastLine = line; spoken = null; }
-    if (spoken) stage.say(spoken.who, spoken.text);
-    else stage.say('Pasien', line);
+    const { who, text } = spoken ?? { who: 'Pasien', text: line };
+    stage.say(who, text);
+    scape.update(soundPlan(s, ui));
+    scape.say(who, text);
     if (s.status !== 'active' && !ended) {
       ended = true;
       sheet.close();
-      doneTimer = setTimeout(() => onDone(s), 2500);
+      doneTimer = setTimeout(() => onDone(s), 4000);
     }
   }
 
@@ -47,6 +52,8 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     if (!r.ok) { spoken = { who: 'Info', text: 'Tindakan itu tidak tersedia sekarang.' }; update(); return; }
     const failed = /^The patient deteriorated/.test(r.entry.text ?? '');
     spoken = { who: 'Perawat', text: 'Sudah dikerjakan, Dok.' };
+    const cue = id === 'ecg12' ? 'ecg' : id === 'cathLab' ? 'phone' : r.entry.kind === 'treat' ? 'drug' : null;
+    if (cue) scape.cue(cue);
     update();
     if (ended) return;
     if (id === 'ecg12' && !failed) return showEcg(r.entry);
@@ -58,6 +65,9 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     if (id !== 'heartSounds' && id !== 'lungs') return null;
     return button('▶ Dengarkan (simulasi)', () => {
       const snd = def.sounds(s, area);
+      scape.setMuted(true);
+      clearTimeout(hushTimer);
+      hushTimer = setTimeout(() => scape.setMuted(audio.muted), 6500);
       if (id === 'heartSounds') audio.playHeart(snd.heart, s.vitals.hr);
       else audio.playLungs(snd.lungs);
     });
@@ -81,6 +91,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     if (!ui.attached) {
       sheet.open('Monitor', button('Pasang monitor', () => {
         ui.attached = true;
+        scape.cue('attach');
         spoken = { who: 'Perawat', text: 'Monitor terpasang, Dok.' };
         sheet.close();
         update();
@@ -128,6 +139,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
 
   function pick(z) {
     if (s.status !== 'active') return;
+    scape.cue('paper');
     if (z.id === 'patient') return showPatient();
     if (z.id === 'monitor') return showMonitor();
     if (z.id === 'ecg') return act('ecg12');
@@ -145,9 +157,17 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   } }, '?');
   help.setAttribute('aria-label', 'Tandai objek yang bisa disentuh');
 
+  const mute = h('button', { type: 'button', 'aria-label': 'Suara', 'aria-pressed': String(!audio.muted), onClick: () => {
+    audio.setMuted(!audio.muted);
+    scape.setMuted(audio.muted);
+    scape.start();
+    mute.setAttribute('aria-pressed', String(!audio.muted));
+    mute.textContent = audio.muted ? '🔇' : '🔊';
+  } }, audio.muted ? '🔇' : '🔊');
+
   show(def.name, h('div', { class: 'ph' },
     h('div', { class: 'ph-hud' },
-      button('Keluar', onLeave), clock, help,
+      button('Keluar', onLeave), clock, help, mute,
       button('📞 Cath lab', () => act('cathLab')),
       mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : null,
       button('Selesai', () => { finish(def, s); update(); }, 'danger')),
@@ -163,8 +183,20 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     if (s.status === 'active' && !document.hidden) { advance(def, s, Math.min(dt, 1) * CHALLENGE_SIM_MIN_PER_SEC); update(); }
   }, 200) : null;
 
+  scape.setMuted(audio.muted);
+  scape.start();
+  // A browser that blocks sound until a touch starts it on the first one.
+  const wake = () => scape.start();
+  const onVisibility = () => scape.pause(document.hidden);
+  document.addEventListener('pointerdown', wake);
+  document.addEventListener('visibilitychange', onVisibility);
+
   update();
   return () => {
+    document.removeEventListener('pointerdown', wake);
+    document.removeEventListener('visibilitychange', onVisibility);
+    clearTimeout(hushTimer);
+    scape.stop();
     if (timer) clearInterval(timer);
     if (doneTimer) clearTimeout(doneTimer);
     sheet.close();

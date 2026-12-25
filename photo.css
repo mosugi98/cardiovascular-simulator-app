@@ -1,6 +1,8 @@
 .ph { max-width: min(100%, calc((100dvh - 140px) * 0.5625)); min-width: min(100%, 320px); margin: 0 auto; }
 .ph-hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 4px 0; }
 .ph-hud button { min-height: 44px; min-width: 44px; }
+.ph-hud button { padding-inline: 10px; }
+.ph-hud button[aria-label="Suara"][aria-pressed] { background: transparent; }
 .ph-stage { position: relative; aspect-ratio: 756 / 1344; overflow: hidden; border-radius: 12px; background: #111; }
 .ph-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ph-spots { position: absolute; inset: 0; }
