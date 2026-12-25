@@ -5,6 +5,8 @@ import { PHOTO } from './stemiPhotos.js';
 import { unindicated, UNSAFE_UNLESS_INDICATED } from './shared.js';
 import { LABELS, TEXT, SAY } from './stemiText.js';
 import { TEAM } from './stemiTeam.js';
+import { arrestEvents, arrestOver, inArrest } from './stemiArrest.js';
+import { teamScores } from './stemiDebrief.js';
 
 export const P = {
   startSeverity: 0.35,
@@ -53,6 +55,7 @@ export default {
   monitorLead: 'V2',
   photo: PHOTO,
   team: TEAM,
+  teamScores,
   deathRhythm: 'vf',
   params: P,
 
@@ -124,7 +127,9 @@ export default {
 
   events(s) {
     const f = s.flags;
-    if (f.pciAt != null && !f.reperfused && s.t >= f.pciAt && (!f.needConsent || f.consent)) {
+    const arrest = arrestEvents(s);
+    if (arrest.length) return arrest;
+    if (f.pciAt != null && !f.reperfused && s.t >= f.pciAt && (!f.needConsent || f.consent) && !inArrest(s)) {
       f.reperfused = true;
       return ['PCI primer selesai: arteri LAD yang tersumbat sudah terbuka. Nyeri dadanya berkurang.'];
     }
@@ -133,6 +138,7 @@ export default {
 
   targets(s) {
     const f = s.flags;
+    if (inArrest(s)) return { vitals: { hr: 0, sbp: 0, dbp: 0, spo2: 70, rr: 0, temp: 36.6 }, rhythm: 'vf', ecg: { stElev: 0, amp: 1, pattern: 'anterior-stemi' } };
     let sbp = lin(P.vitals.sbp, s.severity);
     if (f.nitroAt != null && s.t - f.nitroAt < P.nitroDurationMin) sbp -= P.nitroSbpDrop;
     return {
@@ -154,6 +160,8 @@ export default {
   },
 
   end(s) {
+    if (inArrest(s) && !arrestOver(s)) return null;
+    if (arrestOver(s)) return { status: 'dead', reason: 'Henti jantung: sirkulasi tidak kembali.' };
     if (s.severity >= 1) return { status: 'dead', reason: 'Pasien jatuh ke syok kardiogenik lalu fibrilasi ventrikel. Arteri yang tersumbat tidak dibuka tepat waktu.' };
     if (s.flags.reperfused && s.severity <= P.stableSeverity) return { status: 'stabilized', reason: 'Pasien bebas nyeri dan stabil setelah reperfusi. Dipindahkan ke ICCU.' };
     return null;
@@ -223,5 +231,7 @@ export default {
     'Metoprolol IV netral kecuali keparahan di atas 0,6 atau sistolik di bawah 100, yang menambah keparahan 0,06.',
     'Di adegan foto, arteri baru dibuka setelah keluarga menyetujui PCI.',
     'Dosis yang dianggap benar di adegan foto: aspirin 320 mg dikunyah, heparin 70 U/kgBB bolus IV, ticagrelor 180 mg oral, nitrogliserin 0,4 mg sublingual, metoprolol 5 mg IV. Dosis atau rute lain yang tetap diberikan dinilai membahayakan.',
+    'Di adegan foto, keparahan 1 memicu VF satu kali. RJP 2 menit dan defibrilasi 200 J: bila kejut pertama dalam 3 menit, nadi kembali pada kejut kedua; bila terlambat, perlu kejut ketiga dengan epinefrin atau amiodaron. Tanpa nadi dalam 10 menit, pasien meninggal.',
+    'Skor kepemimpinan tim: instruksi obat dan laporan cath lab yang benar (serta RJP dalam 1 menit dan kejut dalam 3 menit bila VF). Skor komunikasi: jawaban kepada keluarga, persetujuan, anamnesis, dan pertanyaan alergi.',
   ],
 };

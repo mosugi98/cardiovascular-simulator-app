@@ -37,3 +37,10 @@
 .ph-list button { text-align: left; }
 .ph-ask { width: 100%; min-height: 44px; margin-bottom: 4px; }
 .ph-ask[hidden] { display: none; }
+.score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.score-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; padding: 10px 4px; border: 1px solid #c9d3d8; border-radius: 12px; background: #fff; }
+.score-card strong { font-size: 2rem; }
+.times { list-style: none; padding: 0; }
+.times li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #dde4e8; }
+.times strong[data-ok="false"] { color: #b42318; }
+.score-card span { font-size: .75rem; overflow-wrap: normal; }

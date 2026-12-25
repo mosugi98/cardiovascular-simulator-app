@@ -732,13 +732,20 @@ function renderDebrief(def, mode, s) {
   const timeline = h('ol', { class: 'timeline' }, historyItem, actions.map(item));
 
   const late = d.keyResults.filter((k) => k.status === 'late');
+  // A case with a team is scored three ways, and shows how long the key steps took.
+  const extra = def.teamScores?.(s, d);
+  const card = (label, value) => h('div', { class: 'score-card' }, h('span', { class: 'small muted' }, label), h('strong', {}, `${value}`));
   const missed = d.missed;
 
   show(d.outcome,
     notReviewed(def.lang),
     h('p', {}, d.reason),
-    h('p', { class: 'score' }, w.score(d.score)),
+    extra ? h('div', { class: 'score-cards' }, card('Klinis', d.score), card('Kepemimpinan tim', extra.team), card('Komunikasi', extra.communication))
+      : h('p', { class: 'score' }, w.score(d.score)),
     h('p', { class: 'muted small' }, w.breakdown(d.breakdown)),
+    extra ? h('div', {}, h('h2', {}, 'Waktu penting'),
+      h('ul', { class: 'times' }, extra.times.map((x) => h('li', {}, h('span', {}, x.label),
+        h('strong', { 'data-ok': String(x.at != null && x.at <= x.target) }, `${x.at == null ? 'tidak dilakukan' : Math.round(x.at)} (target ${x.target})`))))) : null,
     h('h2', {}, w.timeline),
     d.timeline.length ? timeline : h('p', { class: 'muted' }, w.none),
     missed.length ? h('div', {}, h('h2', {}, w.missedTitle),

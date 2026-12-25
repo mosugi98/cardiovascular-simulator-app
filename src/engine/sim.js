@@ -67,6 +67,8 @@ export function advance(def, state, minutes) {
 
     const end = def.end(state);
     if (end) endCase(def, state, end.status, end.reason);
+    // A sudden event, such as cardiac arrest, stops the clock so the learner can act at once.
+    if (state.halt) { state.halt = false; break; }
   }
 }
 

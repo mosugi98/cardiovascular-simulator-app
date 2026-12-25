@@ -340,6 +340,8 @@ QRS width factor: 2.2.
 - Metoprolol IV netral kecuali keparahan di atas 0,6 atau sistolik di bawah 100, yang menambah keparahan 0,06.
 - Di adegan foto, arteri baru dibuka setelah keluarga menyetujui PCI.
 - Dosis yang dianggap benar di adegan foto: aspirin 320 mg dikunyah, heparin 70 U/kgBB bolus IV, ticagrelor 180 mg oral, nitrogliserin 0,4 mg sublingual, metoprolol 5 mg IV. Dosis atau rute lain yang tetap diberikan dinilai membahayakan.
+- Di adegan foto, keparahan 1 memicu VF satu kali. RJP 2 menit dan defibrilasi 200 J: bila kejut pertama dalam 3 menit, nadi kembali pada kejut kedua; bila terlambat, perlu kejut ketiga dengan epinefrin atau amiodaron. Tanpa nadi dalam 10 menit, pasien meninggal.
+- Skor kepemimpinan tim: instruksi obat dan laporan cath lab yang benar (serta RJP dalam 1 menit dan kejut dalam 3 menit bila VF). Skor komunikasi: jawaban kepada keluarga, persetujuan, anamnesis, dan pertanyaan alergi.
 
 ### Treatments
 

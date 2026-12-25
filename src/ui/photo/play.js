@@ -8,12 +8,14 @@ import { answerFor } from '../history.js';
 import { createStage } from './stage.js';
 import { createSheet } from './sheet.js';
 import { createSoundscape, soundPlan } from './soundscape.js';
+import { resus, inArrest } from '../../cases/stemiArrest.js';
 
 const audio = createAudio();
 
 export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   const s = createSim(def, mode);
   s.flags.needConsent = true; // here the family is asked before the artery is opened
+  s.flags.canArrest = true; // ventricular fibrillation can be resuscitated here
   s.flags.comms = []; // how orders and conversations went, for the debrief
   const seen = new Set(); // what the nurse has already reported
   let asked = null; // the family question last put on screen
@@ -46,6 +48,8 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     else if (family && family.id !== asked && performance.now() >= holdUntil) { asked = family.id; spoken = { who: 'Istri', text: family.ask }; }
     ask.hidden = !family && !needsConsent();
     ask.textContent = consentDue() || !family ? '✍️ Minta persetujuan' : '💬 Jawab istri';
+    codeButton.hidden = !inArrest(s);
+    if (inArrest(s)) ask.hidden = true;
     const { who, text } = spoken ?? { who: 'Pasien', text: line };
     stage.say(who, text);
     scape.update(soundPlan(s, ui));
@@ -57,7 +61,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     }
   }
 
-  const say = (who, text) => { spoken = { who, text }; holdUntil = performance.now() + 5000; update(); };
+  const say = (who, text) => { lastLine = def.photo.patientLine(s); spoken = { who, text }; holdUntil = performance.now() + 5000; update(); };
   const note = (kind, good) => s.flags.comms.push({ kind, good, t: s.t });
   const wait1 = () => { if (mode === MODES.LEARNING) advance(def, s, 1); };
   const needsConsent = () => s.flags.pciAt != null && !s.flags.consent;
@@ -78,7 +82,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
       sheet.open('Perawat',
         h('p', { class: 'ph-answer' }, doubt ?? `${what}, ya Dok?`),
         h('div', { class: 'ph-grid' },
-          button(doubt ? 'Batal, ganti' : 'Koreksi', () => { if (doubt) note('order', true); spec ? order(id) : sheet.close(); }, doubt ? 'primary' : ''),
+          button(doubt ? 'Batal, ganti' : 'Koreksi', () => { if (wrong) note('order', false); spec ? order(id) : sheet.close(); }, doubt ? 'primary' : ''),
           button(doubt ? 'Tetap berikan' : 'Ya, berikan', () => {
             sheet.close();
             note('order', !doubt);
@@ -230,7 +234,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     const coming = s.flags.pciAt != null && s.flags.consent; // then time alone can finish the job
     const wait = () => {
       sheet.close();
-      for (let i = 0; i < 24 && s.status === 'active'; i++) advance(def, s, 5);
+      for (let i = 0; i < 120 && s.status === 'active' && !inArrest(s); i++) advance(def, s, 1);
       update();
     };
     sheet.open('Pasien belum stabil',
@@ -241,9 +245,30 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
         button('Selesai sekarang', endNow, 'danger')));
   }
 
+  /** The resuscitation panel stays open until the pulse is back. */
+  function showArrest(said = '') {
+    if (s.status !== 'active' || !inArrest(s)) return;
+    const step = (id) => {
+      if (id === 'shock' && s.flags.arrest.cprAt != null && s.flags.arrest.cycled) scape.cue('shock');
+      const line = resus(def, s, id, mode === MODES.LEARNING ? advance : null);
+      say('Perawat', line);
+      if (inArrest(s)) showArrest(line);
+      else sheet.close();
+    };
+    const a = s.flags.arrest;
+    sheet.open('Henti jantung: VF',
+      h('p', { class: 'ph-answer', 'aria-live': 'polite' }, said || 'Tidak ada nadi, Dok!'),
+      h('div', { class: 'ph-grid' },
+        button(a.cprAt == null ? 'Mulai RJP' : 'RJP 2 menit', () => step('cpr'), 'primary'),
+        button('⚡ Kejut 200 J', () => step('shock'), 'danger'),
+        button('Epinefrin 1 mg', () => step('epinephrine')),
+        button('Amiodaron 300 mg', () => step('amiodarone'))));
+  }
+
   function pick(z) {
     if (s.status !== 'active') return;
     scape.cue('paper');
+    if (inArrest(s) && z.id !== 'monitor') return showArrest();
     if (z.id === 'patient') return showPatient();
     if (z.id === 'monitor') return showMonitor();
     if (z.id === 'ecg') return act('ecg12');
@@ -253,6 +278,8 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     spoken = { who: 'Perawat', text: `TD ${Math.round(s.vitals.sbp)}/${Math.round(s.vitals.dbp)}, nadi ${Math.round(s.vitals.hr)}, saturasi ${Math.round(s.vitals.spo2)} persen.` };
     update();
   }
+
+  const codeButton = h('button', { type: 'button', class: 'danger ph-ask', onClick: () => showArrest() }, '🚨 Resusitasi');
 
   const ask = h('button', { type: 'button', class: 'primary ph-ask', onClick: answerFamily });
 
@@ -276,6 +303,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
       button('📞 Cath lab', callCathLab),
       mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : null,
       button('Selesai', askFinish, 'danger')),
+    codeButton,
     ask,
     stage.el,
     h('p', { class: 'small muted' }, 'Simulasi belajar. Isi klinis belum ditinjau dokter.'),

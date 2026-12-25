@@ -6,12 +6,13 @@ export function soundPlan(s, { attached }) {
   const v = s.vitals;
   const dead = s.status === 'dead';
   const alive = !dead && v.hr > 0;
+  const arrest = !dead && !!s.flags.arrest && !s.flags.arrest.rosc;
   return {
     beep: attached && alive ? { every: 60 / Math.max(30, v.hr), freq: 440 + Math.max(0, Math.min(20, v.spo2 - 80)) * 18 } : null,
-    alarm: attached ? (dead ? 'high' : topLevel(activeAlarms(v)) ?? null) : null,
+    alarm: attached ? (dead || arrest ? 'high' : topLevel(activeAlarms(v)) ?? null) : null,
     breath: !dead && v.rr >= 2 ? { every: Math.min(8, Math.max(1.2, 60 / v.rr)), loud: s.severity > 0.6 } : null,
-    groan: !dead && !s.flags.reperfused && s.severity > 0.25 && !(s.flags.nitroAt != null && s.t - s.flags.nitroAt < 30),
-    cpr: dead,
+    groan: !dead && !arrest && !s.flags.reperfused && s.severity > 0.25 && !(s.flags.nitroAt != null && s.t - s.flags.nitroAt < 30),
+    cpr: dead || (arrest && s.flags.arrest.cprAt != null),
   };
 }
 
@@ -135,6 +136,7 @@ export function createSoundscape() {
     ecg: (t) => { for (let i = 0; i < 40; i++) noise(t + i * 0.05, 0.035, 0.1, 'bandpass', 2600, 0.004); tone(t + 2.05, 1320, 0.15, 0.08); },
     drug: (t) => { noise(t, 0.03, 0.2, 'highpass', 3000, 0.003); noise(t + 0.18, 0.5, 0.06, 'bandpass', 1800); },
     phone: (t) => { for (const s of [0, 0.9]) for (let i = 0; i < 10; i++) tone(t + s + i * 0.05, i % 2 ? 480 : 620, 0.05, 0.07); },
+    shock: (t) => { tone(t, 500, 1.2, 0.05, 'sawtooth', 1800); tone(t + 1.3, 70, 0.25, 0.4, 'sine', 35); noise(t + 1.3, 0.12, 0.2, 'lowpass', 900, 0.003); },
     paper: (t) => noise(t, 0.25, 0.08, 'highpass', 1800),
   };
 

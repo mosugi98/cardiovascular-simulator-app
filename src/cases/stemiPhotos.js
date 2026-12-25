@@ -7,6 +7,9 @@ const relieved = (s) => !!s.flags.reperfused || (s.flags.nitroAt != null && s.t 
 
 export function pickScene(s, { attached }) {
   if (s.status === 'dead') return 'C1';
+  const a = s.flags.arrest;
+  if (a && !a.rosc) return a.cprAt == null ? 'B3' : 'C1';
+  if (a && !s.flags.reperfused) return 'C2';
   if (s.flags.reperfused) return s.status === 'stabilized' ? 'D1' : 'B2';
   if (!attached) return relieved(s) ? 'A1' : 'A2';
   if (s.severity > BAD) return s.given.oxygen || s.given.niv ? 'B4' : 'B3';
@@ -19,7 +22,7 @@ export function pickCloseup(s) {
 }
 
 export function patientLine(s) {
-  if (s.status === 'dead') return '';
+  if (s.status === 'dead' || (s.flags.arrest && !s.flags.arrest.rosc)) return '';
   if (s.flags.reperfused) return 'Nyerinya jauh berkurang, Dok. Terima kasih.';
   if (s.severity > 0.7) return 'Dok, saya seperti mau pingsan...';
   if (s.severity > 0.5) return 'Makin berat, Dok. Saya mual.';

@@ -43,7 +43,7 @@ export const FAMILY = Object.freeze([
     ],
   },
   {
-    id: 'worse', ask: 'Dok, kenapa dia makin kesakitan?! Tolong!', when: (s) => s.severity > 0.5 && !s.flags.reperfused,
+    id: 'worse', ask: 'Dok, kenapa dia makin kesakitan?! Tolong!', when: (s) => s.severity > 0.5 && !s.flags.reperfused && !s.flags.arrest,
     options: [
       o('Ibu jangan teriak, mengganggu.', false, 'Saya takut, Dok!'),
       o('Pasti aman, tidak usah khawatir.', false, 'Tapi dia makin parah!'),
@@ -96,6 +96,7 @@ export const CALL = Object.freeze({
 });
 
 const ALERTS = [
+  ['arrest', (s) => !!s.flags.arrest && !s.flags.arrest.rosc, 'Dok! Pasien tidak respons, monitor VF!'],
   ['consent', (s) => s.flags.needConsent && !s.flags.consent && s.flags.pciAt != null && s.t >= s.flags.pciAt, 'Dok, cath lab menunggu persetujuan keluarga.'],
   ['open', (s) => !!s.flags.reperfused, 'Dok, PCI selesai, pembuluhnya sudah terbuka.'],
   ['shock', (s) => !s.flags.reperfused && s.severity > 0.7, 'Dok, tensi turun, pasien mulai mengantuk!'],
