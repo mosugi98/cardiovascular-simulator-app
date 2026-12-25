@@ -1,6 +1,7 @@
 import { lin, round } from '../engine/util.js';
 import { SRC } from './sources.js';
 import * as R from './results/stemi.js';
+import { PHOTO } from './stemiPhotos.js';
 import { unindicated } from './shared.js';
 
 export const P = {
@@ -45,6 +46,7 @@ export default {
   unreleased: false,
   patient: '58-year-old man with 45 minutes of crushing central chest pain spreading to the left arm. He smokes and has high blood pressure. He arrived by ambulance and is sweaty and anxious.',
   monitorLead: 'V2',
+  photo: PHOTO,
   deathRhythm: 'vf',
   params: P,
 
