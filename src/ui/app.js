@@ -12,6 +12,8 @@ import { activeAlarms, topLevel, newCallouts } from './alarms.js';
 import { ask, suggestedQuestion, MAX_QUESTION_LENGTH } from './history.js';
 import { createAudio } from './audio.js';
 import { parseReturn } from './embed.js';
+import { h } from './dom.js';
+import { renderPhotoPlay } from './photo/play.js';
 
 const NOT_REVIEWED = 'Educational demo. The clinical content has not been clinically reviewed. Do not use it for real patient care.';
 
@@ -19,21 +21,6 @@ const store = createProgressStore({ knownCaseIds: CASES.map((c) => c.id) });
 const audio = createAudio();
 const root = document.getElementById('app');
 let cleanup = () => {};
-
-/* ---------- tiny DOM helper ---------- */
-function h(tag, attrs = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v == null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const kid of kids.flat()) {
-    if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
-  }
-  return el;
-}
 
 /** A small line icon. The markup is fixed text in this file, never user input. */
 function icon(inner) {
@@ -65,10 +52,18 @@ const notReviewed = () => h('p', { class: 'notice', role: 'note' }, NOT_REVIEWED
 const personLine = (c) => `${c.person.age}-year-old ${c.person.sex}`;
 
 /* ---------- routing ---------- */
+function renderPhoto(def, mode) {
+  const stop = renderPhotoPlay(def, mode, {
+    show,
+    onDone: (s) => { cleanup(); cleanup = () => {}; renderDebrief(def, mode, s); },
+    onLeave: () => { location.hash = '#/'; },
+  });
+  cleanup = stop;
+}
 function route() {
   const [name, a, b] = location.hash.replace(/^#\/?/, '').split('/');
   const def = getCase(a);
-  if (name === 'play' && def && Object.values(MODES).includes(b)) return renderPlay(def, b);
+  if (name === 'play' && def && Object.values(MODES).includes(b)) return def.photo ? renderPhoto(def, b) : renderPlay(def, b);
   if (name === 'case' && def) return renderIntro(def);
   return renderList();
 }
@@ -736,7 +731,7 @@ function renderDebrief(def, mode, s) {
         h('div', {}, h('strong', {}, k.label), h('span', { class: 'tag late' }, 'Late'), h('span', { class: 'muted small' }, `  done at ${Math.floor(k.at)} min, aim for ${k.deadline} min`)),
         h('div', { class: 'small' }, k.why))))) : null,
     h('div', { class: 'row-actions' },
-      h('button', { type: 'button', class: 'primary', onClick: () => renderPlay(def, mode) }, 'Play again'),
+      h('button', { type: 'button', class: 'primary', onClick: () => (def.photo ? renderPhoto(def, mode) : renderPlay(def, mode)) }, 'Play again'),
       h('button', { type: 'button', onClick: () => { location.hash = '#/'; } }, 'Back to cases')));
 }
 
