@@ -689,14 +689,33 @@ function renderPlay(def, mode, { notice } = {}) {
 }
 
 /* ---------- debrief ---------- */
-const RATING_LABEL = { helpful: 'Helpful', harmful: 'Harmful', neutral: 'No effect' };
+/** Screen wording around a case, in the case's language. */
+const WORDS = {
+  en: {
+    helpful: 'Helpful', harmful: 'Harmful', neutral: 'No effect', at: (m) => `at ${m} min`,
+    score: (n) => `Score: ${n} / 100`,
+    breakdown: (b) => `Key actions ${b.keyScore} of 70. Outcome ${b.outcomeScore} of 30. Harmful actions: minus ${b.harmPenalty} (${b.harmCount} ${b.harmCount === 1 ? 'action' : 'actions'}).`,
+    history: (n) => `History: ${n} ${n === 1 ? 'question' : 'questions'} asked`, historyNote: 'Taking a history is part of every assessment. It is not scored.',
+    timeline: 'Your timeline', none: 'You did not take any actions.', missedTitle: 'Missed key actions', missed: 'Missed', lateTitle: 'Done, but late', late: 'Late',
+    lateAt: (at, aim) => `done at ${at} min, aim for ${aim} min`, again: 'Play again', back: 'Back to cases',
+  },
+  id: {
+    helpful: 'Membantu', harmful: 'Membahayakan', neutral: 'Tanpa efek', at: (m) => `menit ${m}`,
+    score: (n) => `Skor: ${n} / 100`,
+    breakdown: (b) => `Tindakan kunci ${b.keyScore} dari 70. Hasil ${b.outcomeScore} dari 30. Tindakan membahayakan: minus ${b.harmPenalty} (${b.harmCount} tindakan).`,
+    history: (n) => `Anamnesis: ${n} pertanyaan`, historyNote: 'Anamnesis bagian dari tiap asesmen. Tidak diberi nilai.',
+    timeline: 'Urutan tindakan Anda', none: 'Anda tidak melakukan tindakan apa pun.', missedTitle: 'Tindakan kunci yang terlewat', missed: 'Terlewat', lateTitle: 'Dikerjakan, tetapi terlambat', late: 'Terlambat',
+    lateAt: (at, aim) => `dikerjakan menit ${at}, target menit ${aim}`, again: 'Main lagi', back: 'Kembali ke daftar kasus',
+  },
+};
 
 function renderDebrief(def, mode, s) {
   const d = debrief(def, s);
   store.recordResult(def.id, s.status, d.score);
 
+  const w = WORDS[def.lang ?? 'en'];
   const item = (e) => h('li', { 'data-rating': e.rating },
-    h('div', {}, h('strong', {}, e.label), h('span', { class: `tag ${e.rating}` }, RATING_LABEL[e.rating]), h('span', { class: 'muted small' }, `  at ${Math.floor(e.t)} min`)),
+    h('div', {}, h('strong', {}, e.label), h('span', { class: `tag ${e.rating}` }, w[e.rating]), h('span', { class: 'muted small' }, `  ${w.at(Math.floor(e.t))}`)),
     h('div', { class: 'small' }, e.why),
     e.source ? h('div', { class: 'source' }, e.source) : null);
 
@@ -705,9 +724,9 @@ function renderDebrief(def, mode, s) {
   const actions = d.timeline.filter((e) => e.kind !== 'history');
   const historyItem = questions.length ? h('li', { 'data-rating': 'neutral', class: 'history-group' },
     h('details', {},
-      h('summary', {}, `History: ${questions.length} ${questions.length === 1 ? 'question' : 'questions'} asked`),
-      h('ul', { class: 'history-list' }, questions.map((q) => h('li', {}, h('strong', {}, `${q.label} `), h('span', { class: 'muted' }, `(at ${Math.floor(q.t)} min)`), h('div', { class: 'small' }, q.text)))),
-      h('div', { class: 'small muted' }, 'Taking a history is part of every assessment. It is not scored.'))) : null;
+      h('summary', {}, w.history(questions.length)),
+      h('ul', { class: 'history-list' }, questions.map((q) => h('li', {}, h('strong', {}, `${q.label} `), h('span', { class: 'muted' }, `(${w.at(Math.floor(q.t))})`), h('div', { class: 'small' }, q.text)))),
+      h('div', { class: 'small muted' }, w.historyNote))) : null;
   const timeline = h('ol', { class: 'timeline' }, historyItem, actions.map(item));
 
   const late = d.keyResults.filter((k) => k.status === 'late');
@@ -716,23 +735,22 @@ function renderDebrief(def, mode, s) {
   show(d.outcome,
     notReviewed(),
     h('p', {}, d.reason),
-    h('p', { class: 'score', 'aria-label': `Score ${d.score} out of 100` }, `Score: ${d.score} / 100`),
-    h('p', { class: 'muted small' },
-      `Key actions ${d.breakdown.keyScore} of 70. Outcome ${d.breakdown.outcomeScore} of 30. Harmful actions: minus ${d.breakdown.harmPenalty} (${d.breakdown.harmCount} ${d.breakdown.harmCount === 1 ? 'action' : 'actions'}).`),
-    h('h2', {}, 'Your timeline'),
-    d.timeline.length ? timeline : h('p', { class: 'muted' }, 'You did not take any actions.'),
-    missed.length ? h('div', {}, h('h2', {}, 'Missed key actions'),
+    h('p', { class: 'score' }, w.score(d.score)),
+    h('p', { class: 'muted small' }, w.breakdown(d.breakdown)),
+    h('h2', {}, w.timeline),
+    d.timeline.length ? timeline : h('p', { class: 'muted' }, w.none),
+    missed.length ? h('div', {}, h('h2', {}, w.missedTitle),
       h('ul', { class: 'timeline' }, missed.map((k) => h('li', { 'data-rating': 'harmful' },
-        h('div', {}, h('strong', {}, k.label), h('span', { class: 'tag missed' }, 'Missed')),
+        h('div', {}, h('strong', {}, k.label), h('span', { class: 'tag missed' }, w.missed)),
         h('div', { class: 'small' }, k.why),
         k.source ? h('div', { class: 'source' }, k.source) : null)))) : null,
-    late.length ? h('div', {}, h('h2', {}, 'Done, but late'),
+    late.length ? h('div', {}, h('h2', {}, w.lateTitle),
       h('ul', { class: 'timeline' }, late.map((k) => h('li', { 'data-rating': 'neutral' },
-        h('div', {}, h('strong', {}, k.label), h('span', { class: 'tag late' }, 'Late'), h('span', { class: 'muted small' }, `  done at ${Math.floor(k.at)} min, aim for ${k.deadline} min`)),
+        h('div', {}, h('strong', {}, k.label), h('span', { class: 'tag late' }, w.late), h('span', { class: 'muted small' }, `  ${w.lateAt(Math.floor(k.at), k.deadline)}`)),
         h('div', { class: 'small' }, k.why))))) : null,
     h('div', { class: 'row-actions' },
-      h('button', { type: 'button', class: 'primary', onClick: () => (def.photo ? renderPhoto(def, mode) : renderPlay(def, mode)) }, 'Play again'),
-      h('button', { type: 'button', onClick: () => { location.hash = '#/'; } }, 'Back to cases')));
+      h('button', { type: 'button', class: 'primary', onClick: () => (def.photo ? renderPhoto(def, mode) : renderPlay(def, mode)) }, w.again),
+      h('button', { type: 'button', onClick: () => { location.hash = '#/'; } }, w.back)));
 }
 
 route();

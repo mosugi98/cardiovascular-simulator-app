@@ -84,7 +84,7 @@ function endCase(def, state, status, reason) {
 /** The learner ends the case voluntarily. */
 export function finish(def, state) {
   if (state.status !== 'active') return;
-  endCase(def, state, 'finished', 'You ended the case.');
+  endCase(def, state, 'finished', def.text?.ended ?? 'You ended the case.');
 }
 
 /**
@@ -105,7 +105,7 @@ function syncDisplay(def, state) {
 
 function resolveRating(def, state, id) {
   const spec = def.treat[id];
-  if (!spec) return { ...DEFAULT_TREAT };
+  if (!spec) return { ...DEFAULT_TREAT, why: def.text?.noEffect ?? DEFAULT_TREAT.why };
   const r = spec.rate ? spec.rate(state) : spec;
   return { rating: r.rating, why: r.why, source: r.source ?? '' };
 }
@@ -122,31 +122,36 @@ export function perform(def, state, id, opts = {}) {
     return { ok: false, error: 'Waiting is not available in challenge mode: the clock is already running.' };
   }
 
-  const repeat = state.log.some((e) => e.id === id && e.kind === action.kind);
-  const entry = { t: state.t, id, kind: action.kind, label: opts.label ?? action.label };
+  const repeat = state.log.some((e) => e.id === id && e.kind === action.kind && !e.wrong);
+  const entry = { t: state.t, id, kind: action.kind, label: opts.label ?? def.labels?.[id] ?? action.label };
+  const say = (key, english) => def.text?.[key] ?? english;
 
   if (action.kind === 'history') {
-    Object.assign(entry, { rating: 'neutral', why: 'Taking a history is part of every assessment. It is not scored.', source: '', text: opts.text ?? '' });
+    Object.assign(entry, { rating: 'neutral', why: say('history', 'Taking a history is part of every assessment. It is not scored.'), source: '', text: opts.text ?? '' });
     state.log.push(entry);
     if (state.mode === MODES.LEARNING) advance(def, state, action.cost);
     return { ok: true, entry };
   }
 
-  if (action.kind === 'treat') {
+  if (action.kind === 'treat' && opts.wrong) {
+    // A wrong dose or route: it counts as harm and gives none of the drug's benefit.
+    Object.assign(entry, { rating: 'harmful', why: opts.wrong, source: def.treat[id]?.source ?? '', wrong: true, text: say('wrongOrder', 'The dose or route was wrong.') });
+    state.log.push(entry);
+  } else if (action.kind === 'treat') {
     let r = resolveRating(def, state, id);
     if (repeat && r.rating === 'helpful' && !def.treat[id]?.repeatable) {
-      r = { rating: 'neutral', why: 'A repeat dose adds no further benefit here.', source: r.source };
+      r = { rating: 'neutral', why: say('repeatDose', 'A repeat dose adds no further benefit here.'), source: r.source };
     }
     Object.assign(entry, r);
     state.log.push(entry);
     state.given[id] = (state.given[id] ?? 0) + 1;
     def.treat[id]?.apply?.(state);
-    entry.text = def.treat[id]?.text ?? 'Done.';
+    entry.text = def.treat[id]?.text ?? say('done', 'Done.');
   } else if (action.kind === 'exam') {
     const useful = def.useful?.[id];
     Object.assign(entry, useful && !repeat
       ? { rating: 'helpful', why: useful.why, source: useful.source ?? '' }
-      : { rating: 'neutral', why: repeat ? 'Repeating this adds little.' : 'Reasonable, but it does not change management here.', source: '' });
+      : { rating: 'neutral', why: repeat ? say('repeat', 'Repeating this adds little.') : say('reasonable', 'Reasonable, but it does not change management here.'), source: '' });
     // Listening at a particular site gives that site's finding, when the case has one.
     const sound = id === 'heartSounds' ? 'heart' : id === 'lungs' ? 'lungs' : null;
     const atSite = sound && opts.area ? def.auscultation?.[sound]?.[opts.area] : null;
@@ -156,18 +161,18 @@ export function perform(def, state, id, opts = {}) {
     const useful = def.useful?.[id];
     Object.assign(entry, useful && !repeat
       ? { rating: 'helpful', why: useful.why, source: useful.source ?? '' }
-      : { rating: 'neutral', why: repeat ? 'Repeating this adds little.' : 'Reasonable, but it does not change management here.', source: '' });
+      : { rating: 'neutral', why: repeat ? say('repeat', 'Repeating this adds little.') : say('reasonable', 'Reasonable, but it does not change management here.'), source: '' });
     state.log.push(entry);
     if (state.mode === MODES.LEARNING) advance(def, state, action.cost);
     entry.text = state.status === 'active' || state.status === 'stabilized' || state.status === 'finished'
       ? def.tests[id](state)
-      : 'The patient deteriorated before this result came back.';
+      : say('deteriorated', 'The patient deteriorated before this result came back.');
     syncDisplay(def, state);
     return { ok: true, entry };
   } else {
     // wait
-    Object.assign(entry, { rating: 'neutral', why: 'Watching and waiting does not treat the patient.', source: '' });
-    entry.text = 'You observe the patient.';
+    Object.assign(entry, { rating: 'neutral', why: say('waitWhy', 'Watching and waiting does not treat the patient.'), source: '' });
+    entry.text = say('observe', 'You observe the patient.');
     state.log.push(entry);
   }
 

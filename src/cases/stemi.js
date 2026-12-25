@@ -2,7 +2,8 @@ import { lin, round } from '../engine/util.js';
 import { SRC } from './sources.js';
 import * as R from './results/stemi.js';
 import { PHOTO } from './stemiPhotos.js';
-import { unindicated } from './shared.js';
+import { unindicated, UNSAFE_UNLESS_INDICATED } from './shared.js';
+import { LABELS, TEXT, SAY } from './stemiText.js';
 
 export const P = {
   startSeverity: 0.35,
@@ -44,53 +45,65 @@ export default {
   categories: ['Acute Coronary Syndrome'],
   chiefComplaints: ['Chest pain'],
   unreleased: false,
-  patient: '58-year-old man with 45 minutes of crushing central chest pain spreading to the left arm. He smokes and has high blood pressure. He arrived by ambulance and is sweaty and anxious.',
+  patient: 'Laki-laki 58 tahun, nyeri dada tengah seperti ditindih selama 45 menit, menjalar ke lengan kiri. Perokok dengan hipertensi. Datang dengan ambulans, berkeringat dan cemas.',
+  lang: 'id',
+  labels: LABELS,
+  text: TEXT,
   monitorLead: 'V2',
   photo: PHOTO,
   deathRhythm: 'vf',
   params: P,
 
-  triage: { level: 2, label: 'Emergent' },
+  triage: { level: 2, label: 'Gawat' },
   person: { age: 58, sex: 'man', pose: 'reclined', skin: '#B97D5A', hair: '#2b2623', bay: 9 },
   look: { sweaty: true, jvp: () => false, edema: false, dyspnea: (s) => s.severity > 0.7 },
-  handover: 'Paramedic handover: 58-year-old man with 45 minutes of crushing central chest pain that began while he carried shopping upstairs. He smokes and is treated for high blood pressure (amlodipine). No known allergies. He has not taken any aspirin. Pain 8 out of 10, sweaty and nauseated.',
+  handover: 'Serah terima ambulans: laki-laki 58 tahun, nyeri dada tengah seperti ditindih selama 45 menit, mulai saat mengangkat belanjaan naik tangga. Perokok, hipertensi dengan amlodipin. Alergi tidak diketahui. Belum minum aspirin. Nyeri 8 dari 10, berkeringat dan mual.',
   speech(s) {
-    if (s.flags.reperfused) return 'The pain is much better. Thank you.';
-    if (s.severity > 0.7) return 'I feel like I am going to pass out.';
-    if (s.severity > 0.5) return 'The pressure is getting worse. I feel sick.';
-    return 'It feels like an elephant is sitting on my chest.';
+    if (s.flags.reperfused) return 'Nyerinya jauh berkurang, Dok. Terima kasih.';
+    if (s.severity > 0.7) return 'Dok, saya seperti mau pingsan.';
+    if (s.severity > 0.5) return 'Makin berat, Dok. Saya mual.';
+    return 'Dada saya seperti ditindih gajah, Dok.';
   },
   echo: (s) => ({
     ef: 0.4, lv: 1, la: 1, wall: 1, effusion: 0, rvCollapse: false, mr: false,
     hypokinesis: 'anterior-apex',
     caption: s.flags.reperfused
-      ? 'Anterior wall and apex still move poorly after reperfusion. Estimated ejection fraction about 40%. No pericardial effusion.'
-      : 'Anterior wall and apex barely move. Estimated ejection fraction about 40%. No pericardial effusion.',
+      ? 'Dinding anterior dan apeks masih hipokinetik setelah reperfusi. Fraksi ejeksi sekitar 40%. Tidak ada efusi perikard.'
+      : 'Dinding anterior dan apeks hampir tidak bergerak. Fraksi ejeksi sekitar 40%. Tidak ada efusi perikard.',
   }),
 
   history: {
-    speaker: 'Patient',
+    speaker: 'Pasien',
     chips: ['complaint', 'onset', 'severity', 'radiation', 'pmh', 'meds', 'allergies'],
+    asks: {
+      complaint: 'Keluhannya apa, Pak?',
+      onset: 'Sejak kapan?',
+      severity: 'Nyerinya berapa dari 10?',
+      radiation: 'Menjalar ke mana?',
+      pmh: 'Ada riwayat penyakit?',
+      meds: 'Obat apa yang diminum?',
+      allergies: 'Ada alergi?',
+    },
     answers: {
-      complaint: 'I have a crushing pain in the middle of my chest.',
-      onset: 'About 45 minutes ago. I was carrying shopping up the stairs.',
-      severity: (s) => (s.flags.reperfused ? 'It is down to a 2 out of 10 now.' : '8 out of 10.'),
-      location: 'Right in the middle of my chest, behind the breastbone.',
-      quality: 'Like a heavy weight, or a tight band squeezing me.',
-      radiation: 'It goes into my left arm and my jaw.',
-      provoking: 'It came on with the stairs. It has not eased with rest.',
-      sweating: 'Yes, I am drenched.',
-      nausea: 'I feel sick, but I have not vomited.',
-      breathless: 'A little. I cannot take a deep breath.',
-      syncope: 'No, but I feel faint.',
-      prior: 'I get a tightness on stairs sometimes, but never like this.',
-      pmh: 'High blood pressure and high cholesterol. No heart problems that I know of.',
-      meds: 'Amlodipine for my blood pressure. Nothing else.',
-      adherence: 'I take them most days.',
-      allergies: 'None that I know of.',
-      family: 'My father had a heart attack at 55.',
-      social: 'I smoke 20 a day. A few beers at the weekend. No drugs.',
-      lastmeal: 'Breakfast, about four hours ago.',
+      complaint: 'Nyeri sekali di tengah dada, Dok.',
+      onset: 'Kira-kira 45 menit lalu, waktu angkat belanjaan naik tangga.',
+      severity: (s) => (s.flags.reperfused ? 'Sekarang tinggal 2 dari 10.' : '8 dari 10, Dok.'),
+      location: 'Di tengah dada, di belakang tulang dada.',
+      quality: 'Seperti ditindih beban berat.',
+      radiation: 'Ke lengan kiri dan rahang.',
+      provoking: 'Muncul waktu naik tangga, istirahat tidak hilang.',
+      sweating: 'Iya, basah semua.',
+      nausea: 'Mual, tapi belum muntah.',
+      breathless: 'Sedikit. Susah tarik napas dalam.',
+      syncope: 'Tidak, tapi rasanya mau pingsan.',
+      prior: 'Kadang sesak di dada kalau naik tangga, tapi tidak seberat ini.',
+      pmh: 'Darah tinggi dan kolesterol. Jantung belum pernah.',
+      meds: 'Amlodipin saja untuk darah tinggi.',
+      adherence: 'Hampir tiap hari diminum.',
+      allergies: 'Setahu saya tidak ada.',
+      family: 'Ayah saya serangan jantung umur 55.',
+      social: 'Rokok 20 batang sehari. Tidak pakai narkoba.',
+      lastmeal: 'Sarapan, sekitar empat jam lalu.',
     },
   },
   auscultation: R.auscultation,
@@ -111,7 +124,7 @@ export default {
     const f = s.flags;
     if (f.pciAt != null && !f.reperfused && s.t >= f.pciAt) {
       f.reperfused = true;
-      return ['Primary PCI is complete: the blocked LAD artery is open again. His chest pain is easing.'];
+      return ['PCI primer selesai: arteri LAD yang tersumbat sudah terbuka. Nyeri dadanya berkurang.'];
     }
     return [];
   },
@@ -139,43 +152,43 @@ export default {
   },
 
   end(s) {
-    if (s.severity >= 1) return { status: 'dead', reason: 'He went into cardiogenic shock and then ventricular fibrillation. The blocked artery was not opened in time.' };
-    if (s.flags.reperfused && s.severity <= P.stableSeverity) return { status: 'stabilized', reason: 'He is pain-free and stable after reperfusion. He is moving to the coronary care unit.' };
+    if (s.severity >= 1) return { status: 'dead', reason: 'Pasien jatuh ke syok kardiogenik lalu fibrilasi ventrikel. Arteri yang tersumbat tidak dibuka tepat waktu.' };
+    if (s.flags.reperfused && s.severity <= P.stableSeverity) return { status: 'stabilized', reason: 'Pasien bebas nyeri dan stabil setelah reperfusi. Dipindahkan ke ICCU.' };
     return null;
   },
 
   treat: {
-    ...unindicated(SRC.STEMI),
-    aspirin: { rating: 'helpful', why: 'Aspirin limits further clot growth in an acute heart attack.', source: SRC.STEMI, apply: (s) => { s.flags.aspirin = true; }, text: 'He chews the aspirin.' },
-    heparin: { rating: 'helpful', why: 'Anticoagulation is given alongside primary PCI.', source: SRC.STEMI, apply: (s) => { s.flags.heparin = true; }, text: 'Heparin is given.' },
-    p2y12: { rating: 'helpful', why: 'A P2Y12 inhibitor is loaded as part of dual antiplatelet therapy for PCI.', source: SRC.STEMI, apply: (s) => { s.flags.p2y12 = true; }, text: 'Ticagrelor is given.' },
+    ...unindicated(SRC.STEMI, UNSAFE_UNLESS_INDICATED, 0.04, SAY),
+    aspirin: { rating: 'helpful', why: 'Aspirin menghambat pertumbuhan trombus pada infark akut.', source: SRC.STEMI, apply: (s) => { s.flags.aspirin = true; }, text: 'Aspirin dikunyah pasien.' },
+    heparin: { rating: 'helpful', why: 'Antikoagulan diberikan bersama PCI primer.', source: SRC.STEMI, apply: (s) => { s.flags.heparin = true; }, text: 'Heparin sudah diberikan.' },
+    p2y12: { rating: 'helpful', why: 'Penghambat P2Y12 diberikan dosis muat sebagai bagian terapi antiplatelet ganda untuk PCI.', source: SRC.STEMI, apply: (s) => { s.flags.p2y12 = true; }, text: 'Ticagrelor sudah diberikan.' },
     cathLab: {
-      rating: 'helpful', why: 'Primary PCI is the preferred way to reopen the artery, ideally within 90 minutes of first medical contact.', source: SRC.STEMI,
+      rating: 'helpful', why: 'PCI primer adalah cara utama membuka arteri, idealnya dalam 90 menit sejak kontak medis pertama.', source: SRC.STEMI,
       apply: (s) => { if (s.flags.pciAt == null) { s.flags.pciAt = s.t + P.pciDelayMin; } },
-      text: `The cath lab team is on the way. The artery should be open in about ${P.pciDelayMin} minutes.`,
+      text: `Tim cath lab bersiap. Arteri diperkirakan terbuka dalam ${P.pciDelayMin} menit.`,
     },
     nitro: {
       rate: (s) => (s.vitals.sbp < P.hypotensionSbp
-        ? { rating: 'harmful', why: 'Nitrates lower blood pressure and are unsafe when systolic pressure is low.', source: SRC.CHEST_PAIN }
-        : { rating: 'helpful', why: 'Nitroglycerin relieves ischemic chest pain when blood pressure is adequate.', source: SRC.CHEST_PAIN }),
+        ? { rating: 'harmful', why: 'Nitrat menurunkan tekanan darah dan berbahaya bila sistolik rendah.', source: SRC.CHEST_PAIN }
+        : { rating: 'helpful', why: 'Nitrogliserin mengurangi nyeri iskemik bila tekanan darah cukup.', source: SRC.CHEST_PAIN }),
       apply: (s) => { if (s.vitals.sbp < P.hypotensionSbp) harm(s, P.harm.nitroWhenHypotensive); s.flags.nitroAt = s.t; },
-      text: 'Nitroglycerin is placed under his tongue.',
+      text: 'Nitrogliserin diletakkan di bawah lidah.',
     },
-    oxygen: { rating: 'neutral', why: 'Oxygen is not needed when oxygen saturation is 90% or higher.', source: SRC.STEMI, text: 'Oxygen is started.' },
+    oxygen: { rating: 'neutral', why: 'Oksigen tidak diperlukan bila saturasi 90% atau lebih.', source: SRC.STEMI, text: 'Oksigen terpasang.' },
     metoprolol: {
       rate: (s) => (s.severity > P.shockSeverity || s.vitals.sbp < P.hypotensionSbp
-        ? { rating: 'harmful', why: 'IV beta-blockers can trigger shock when the heart is already failing or pressure is low.', source: SRC.STEMI }
-        : { rating: 'neutral', why: 'IV beta-blockers are not routine early in STEMI. Oral therapy within 24 hours is reasonable if there is no heart failure or shock.', source: SRC.STEMI }),
+        ? { rating: 'harmful', why: 'Penyekat beta IV dapat memicu syok bila jantung sudah gagal atau tekanan rendah.', source: SRC.STEMI }
+        : { rating: 'neutral', why: 'Penyekat beta IV tidak rutin pada awal STEMI. Terapi oral dalam 24 jam boleh bila tidak ada gagal jantung atau syok.', source: SRC.STEMI }),
       apply: (s) => { if (s.severity > P.shockSeverity || s.vitals.sbp < P.hypotensionSbp) harm(s, P.harm.metoprolol); },
-      text: 'Metoprolol is given IV.',
+      text: 'Metoprolol IV diberikan.',
     },
-    fluids: { rating: 'harmful', why: 'Extra volume raises the filling pressure of an injured left ventricle and risks pulmonary edema.', source: SRC.STEMI, apply: (s) => { harm(s, P.harm.fluids); }, text: 'A fluid bolus runs in.' },
-    diltiazem: { rating: 'harmful', why: 'Diltiazem weakens heart contraction and is not recommended after a large anterior heart attack.', source: SRC.STEMI, apply: (s) => { harm(s, P.harm.diltiazem); }, text: 'Diltiazem is given.' },
-    pericardiocentesis: { rating: 'harmful', why: 'There is no pericardial effusion to drain, so the procedure only adds the risk of injuring the heart.', source: SRC.PERICARDIAL, apply: (s) => { harm(s, P.harm.pericardiocentesis); }, text: 'The needle is placed. No fluid is found.' },
-    cardioversion: { rating: 'harmful', why: 'He is in sinus rhythm, so a shock has no benefit and can trigger a dangerous arrhythmia.', source: SRC.AF, apply: (s) => { harm(s, P.harm.cardioversion); }, text: 'A synchronized shock is delivered.' },
-    norepi: { rating: 'harmful', why: 'Vasopressors raise afterload and oxygen demand when blood pressure is not low.', source: SRC.STEMI, apply: (s) => { harm(s, P.harm.norepi); }, text: 'Norepinephrine is started.' },
-    furosemide: { rating: 'neutral', why: 'There is no fluid overload, so a diuretic does not help.', source: SRC.HF, text: 'Furosemide is given.' },
-    niv: { rating: 'neutral', why: 'He is not in respiratory failure.', source: '', text: 'BiPAP is applied.' },
+    fluids: { rating: 'harmful', why: 'Tambahan cairan menaikkan tekanan pengisian ventrikel kiri yang cedera dan berisiko edema paru.', source: SRC.STEMI, apply: (s) => { harm(s, P.harm.fluids); }, text: 'Bolus cairan mengalir.' },
+    diltiazem: { rating: 'harmful', why: 'Diltiazem melemahkan kontraksi dan tidak dianjurkan pada infark anterior luas.', source: SRC.STEMI, apply: (s) => { harm(s, P.harm.diltiazem); }, text: 'Diltiazem diberikan.' },
+    pericardiocentesis: { rating: 'harmful', why: 'Tidak ada efusi perikard, jadi tindakan ini hanya menambah risiko mencederai jantung.', source: SRC.PERICARDIAL, apply: (s) => { harm(s, P.harm.pericardiocentesis); }, text: 'Jarum dimasukkan. Tidak ada cairan.' },
+    cardioversion: { rating: 'harmful', why: 'Iramanya sinus, jadi kejut listrik tidak berguna dan bisa memicu aritmia berbahaya.', source: SRC.AF, apply: (s) => { harm(s, P.harm.cardioversion); }, text: 'Kejut tersinkron diberikan.' },
+    norepi: { rating: 'harmful', why: 'Vasopresor menaikkan afterload dan kebutuhan oksigen bila tekanan darah tidak rendah.', source: SRC.STEMI, apply: (s) => { harm(s, P.harm.norepi); }, text: 'Norepinefrin dimulai.' },
+    furosemide: { rating: 'neutral', why: 'Tidak ada kelebihan cairan, jadi diuretik tidak membantu.', source: SRC.HF, text: 'Furosemid diberikan.' },
+    niv: { rating: 'neutral', why: 'Pasien tidak mengalami gagal napas.', source: '', text: 'BiPAP dipasang.' },
   },
 
   exam: R.exam,
@@ -183,28 +196,28 @@ export default {
   unchanged: R.unchanged,
 
   useful: {
-    ecg12: { why: 'The 12-lead ECG makes the diagnosis and starts reperfusion.', source: SRC.STEMI },
-    troponin: { why: 'Troponin supports the diagnosis, but it must not delay reperfusion.', source: SRC.CHEST_PAIN },
-    lungs: { why: 'Checking for pulmonary edema affects drug choices.', source: SRC.STEMI },
-    heartSounds: { why: 'Listening for a new murmur or gallop shows mechanical complications.', source: SRC.STEMI },
+    ecg12: { why: 'EKG 12 sadapan menegakkan diagnosis dan memulai reperfusi.', source: SRC.STEMI },
+    troponin: { why: 'Troponin mendukung diagnosis, tetapi tidak boleh menunda reperfusi.', source: SRC.CHEST_PAIN },
+    lungs: { why: 'Ada tidaknya edema paru memengaruhi pilihan obat.', source: SRC.STEMI },
+    heartSounds: { why: 'Bising baru atau gallop menunjukkan komplikasi mekanik.', source: SRC.STEMI },
   },
 
   key: [
-    { label: 'Get a 12-lead ECG', ids: ['ecg12'], weight: 20, deadline: 10, why: 'The ECG should be done and read within 10 minutes of arrival.', source: SRC.STEMI },
-    { label: 'Give aspirin', ids: ['aspirin'], weight: 15, deadline: 15, why: 'Aspirin should be given early.', source: SRC.STEMI },
-    { label: 'Activate the cath lab for primary PCI', ids: ['cathLab'], weight: 35, deadline: 20, why: 'Reperfusion is the treatment that changes the outcome, and delay costs heart muscle.', source: SRC.STEMI },
-    { label: 'Give heparin', ids: ['heparin'], weight: 10, deadline: 30, why: 'Anticoagulation supports PCI.', source: SRC.STEMI },
-    { label: 'Load a P2Y12 inhibitor', ids: ['p2y12'], weight: 10, deadline: 30, why: 'Dual antiplatelet therapy supports PCI.', source: SRC.STEMI },
-    { label: 'Give nitroglycerin for pain', ids: ['nitro'], weight: 10, deadline: 30, why: 'It relieves ischemic pain while blood pressure is adequate.', source: SRC.CHEST_PAIN },
+    { label: 'Rekam EKG 12 sadapan', ids: ['ecg12'], weight: 20, deadline: 10, why: 'EKG harus direkam dan dibaca dalam 10 menit sejak datang.', source: SRC.STEMI },
+    { label: 'Beri aspirin', ids: ['aspirin'], weight: 15, deadline: 15, why: 'Aspirin diberikan sedini mungkin.', source: SRC.STEMI },
+    { label: 'Aktifkan cath lab untuk PCI primer', ids: ['cathLab'], weight: 35, deadline: 20, why: 'Reperfusi adalah terapi yang mengubah luaran, dan penundaan mengorbankan otot jantung.', source: SRC.STEMI },
+    { label: 'Beri heparin', ids: ['heparin'], weight: 10, deadline: 30, why: 'Antikoagulan menunjang PCI.', source: SRC.STEMI },
+    { label: 'Muat penghambat P2Y12', ids: ['p2y12'], weight: 10, deadline: 30, why: 'Terapi antiplatelet ganda menunjang PCI.', source: SRC.STEMI },
+    { label: 'Beri nitrogliserin untuk nyeri', ids: ['nitro'], weight: 10, deadline: 30, why: 'Mengurangi nyeri iskemik selama tekanan darah cukup.', source: SRC.CHEST_PAIN },
   ],
 
   sounds: (s) => ({ heart: 'normal', lungs: s.severity > 0.7 ? 'crackles' : 'clear' }),
 
   rules: [
-    'Severity (0 to 1) rises each minute by the growth rate until the artery is reopened. Aspirin multiplies the growth rate by 0.75, heparin by 0.85 and a P2Y12 inhibitor by 0.9.',
-    'Activating the cath lab opens the artery 30 minutes later. After that, severity falls by 0.025 per minute.',
-    'The patient stabilizes when the artery is open and severity is 0.2 or less. The patient dies when severity reaches 1.',
-    'Nitroglycerin lowers systolic pressure by 12 mmHg for 30 minutes. It adds 0.08 to severity if systolic pressure is below 100.',
-    'IV metoprolol is neutral unless severity is above 0.6 or systolic pressure is below 100, when it adds 0.06.',
+    'Keparahan (0 sampai 1) naik tiap menit sampai arteri terbuka. Aspirin mengalikan laju kenaikan dengan 0,75, heparin 0,85, dan penghambat P2Y12 0,9.',
+    'Setelah cath lab diaktifkan, arteri terbuka 30 menit kemudian. Sesudah itu keparahan turun 0,025 per menit.',
+    'Pasien stabil bila arteri terbuka dan keparahan 0,2 atau kurang. Pasien meninggal bila keparahan mencapai 1.',
+    'Nitrogliserin menurunkan sistolik 12 mmHg selama 30 menit, dan menambah keparahan 0,08 bila sistolik di bawah 100.',
+    'Metoprolol IV netral kecuali keparahan di atas 0,6 atau sistolik di bawah 100, yang menambah keparahan 0,06.',
   ],
 };

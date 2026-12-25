@@ -7,66 +7,66 @@ const fluids = (s) => (s.given.fluids ?? 0) > 0;
 const worse = (s) => s.severity > 0.7;
 
 export const exam = {
-  inspect: (s) => (rep(s) ? 'Comfortable, pain-free, no longer sweating. He is talking easily.'
-    : worse(s) ? 'Grey, drenched in sweat, drowsy and in severe distress.'
-      : s.flags.nitroAt != null ? 'Still pale and sweaty, but less restless. The pain has eased a little since the nitroglycerin.'
-        : 'Anxious, pale and sweaty, clutching his chest.'),
-  heartSounds: (s) => (worse(s) ? `Fast at about ${hr(s)}/min. A third heart sound (gallop) has appeared on top of the fourth sound.`
-    : rep(s) ? `Regular at about ${hr(s)}/min. The fourth sound is fainter and there is no murmur.`
-      : `Regular rhythm at about ${hr(s)}/min. Normal first and second sounds, a soft fourth sound, no murmur.`),
-  lungs: (s) => (worse(s) ? 'Crackles at both lung bases.' : fluids(s) ? 'Fine crackles at both bases after the fluid bolus.' : 'Clear on both sides.'),
-  jvp: (s) => (worse(s) || fluids(s) ? 'Neck veins are raised, about 8 cm.' : 'Neck veins are not raised.'),
-  pulses: (s) => (worse(s) ? 'Weak, fast pulses. Cold, clammy hands and feet.'
-    : rep(s) ? 'Strong, regular pulses. Warm hands and feet.'
-      : s.flags.nitroAt != null ? 'Pulses strong and equal. His blood pressure is lower since the nitroglycerin.'
-        : 'Pulses strong and equal in both arms. Warm hands.'),
+  inspect: (s) => (rep(s) ? 'Nyaman, bebas nyeri, tidak berkeringat lagi. Bicara lancar.'
+    : worse(s) ? 'Kelabu, basah oleh keringat, mengantuk, dan sangat kesakitan.'
+      : s.flags.nitroAt != null ? 'Masih pucat dan berkeringat, tetapi lebih tenang. Nyeri sedikit berkurang setelah nitrogliserin.'
+        : 'Cemas, pucat, berkeringat, memegang dada.'),
+  heartSounds: (s) => (worse(s) ? `Cepat, sekitar ${hr(s)} x/menit. Muncul bunyi jantung ketiga (gallop) di samping bunyi keempat.`
+    : rep(s) ? `Teratur, sekitar ${hr(s)} x/menit. Bunyi keempat melemah, tidak ada bising.`
+      : `Irama teratur, sekitar ${hr(s)} x/menit. S1 dan S2 normal, S4 halus, tidak ada bising.`),
+  lungs: (s) => (worse(s) ? 'Ronki basah di kedua basal paru.' : fluids(s) ? 'Ronki halus di kedua basal setelah bolus cairan.' : 'Bersih di kedua sisi.'),
+  jvp: (s) => (worse(s) || fluids(s) ? 'Vena leher meningkat, sekitar 8 cm.' : 'Vena leher tidak meningkat.'),
+  pulses: (s) => (worse(s) ? 'Nadi lemah dan cepat. Akral dingin dan lembap.'
+    : rep(s) ? 'Nadi kuat dan teratur. Akral hangat.'
+      : s.flags.nitroAt != null ? 'Nadi kuat dan sama. Tekanan darah turun setelah nitrogliserin.'
+        : 'Nadi kuat dan sama di kedua lengan. Akral hangat.'),
 };
 
 export const tests = {
   ecg12: (s) => (rep(s)
-    ? `Sinus rhythm ${hr(s)}/min. ST elevation in V1 to V4 is falling, with new T wave inversion. Reperfusion pattern.`
+    ? `Irama sinus ${hr(s)} x/menit. Elevasi ST di V1 sampai V4 menurun, muncul inversi T baru. Pola reperfusi.`
     : s.t >= 30
-      ? `Sinus rhythm ${hr(s)}/min. ST elevation of 3 to 4 mm in V1 to V4 with reciprocal ST depression in II, III and aVF. Q waves are starting to form in V1 to V3. Anterior STEMI.`
-      : `Sinus rhythm ${hr(s)}/min. ST elevation of 3 to 4 mm in V1 to V4 with reciprocal ST depression in II, III and aVF. Anterior STEMI.`),
+      ? `Irama sinus ${hr(s)} x/menit. Elevasi ST 3 sampai 4 mm di V1 sampai V4, depresi ST resiprokal di II, III, aVF. Gelombang Q mulai terbentuk di V1 sampai V3. STEMI anterior.`
+      : `Irama sinus ${hr(s)} x/menit. Elevasi ST 3 sampai 4 mm di V1 sampai V4, depresi ST resiprokal di II, III, aVF. STEMI anterior.`),
   troponin: (s) => (rep(s)
-    ? `Troponin I ${(1.4 + 0.1 * Math.max(0, s.t - s.flags.pciAt)).toFixed(1)} ng/mL (normal below 0.04). Still rising after reperfusion, and it should peak within hours.`
-    : `Troponin I ${(0.12 + 0.05 * s.t).toFixed(2)} ng/mL (normal below 0.04), rising with the time since the pain began.`),
-  bnp: (s) => (worse(s) ? 'BNP 640 pg/mL, rising: the left ventricle is struggling.'
-    : fluids(s) ? 'BNP 420 pg/mL, higher after the fluid bolus.'
-      : rep(s) ? 'BNP 230 pg/mL, mildly raised. It falls over days, not minutes.'
-        : 'BNP 210 pg/mL, mildly raised.'),
-  bmp: (s) => (worse(s) ? 'Potassium 4.4, bicarbonate 19 (low), creatinine 1.3 mg/dL. Lactate 3.1 mmol/L (raised).'
-    : rep(s) ? 'Potassium 4.0, sodium 139, creatinine 1.0 mg/dL. Creatinine will be repeated in 24 hours because of the contrast dye.'
-      : 'Potassium 4.1, sodium 139, creatinine 1.0 mg/dL, glucose 128 mg/dL.'),
-  cxr: (s) => (worse(s) ? 'Normal heart size. Pulmonary edema is developing.'
-    : fluids(s) ? 'Normal heart size. Early vascular congestion after the fluid bolus.'
-      : 'Normal heart size. Clear lung fields.'),
+    ? `Troponin I ${(1.4 + 0.1 * Math.max(0, s.t - s.flags.pciAt)).toFixed(1)} ng/mL (normal di bawah 0,04). Masih naik setelah reperfusi, puncaknya dalam hitungan jam.`
+    : `Troponin I ${(0.12 + 0.05 * s.t).toFixed(2)} ng/mL (normal di bawah 0,04), naik sesuai lama sejak nyeri mulai.`),
+  bnp: (s) => (worse(s) ? 'BNP 640 pg/mL dan naik: ventrikel kiri kewalahan.'
+    : fluids(s) ? 'BNP 420 pg/mL, lebih tinggi setelah bolus cairan.'
+      : rep(s) ? 'BNP 230 pg/mL, sedikit tinggi. Turunnya dalam hitungan hari.'
+        : 'BNP 210 pg/mL, sedikit tinggi.'),
+  bmp: (s) => (worse(s) ? 'Kalium 4,4, bikarbonat 19 (rendah), kreatinin 1,3 mg/dL. Laktat 3,1 mmol/L (tinggi).'
+    : rep(s) ? 'Kalium 4,0, natrium 139, kreatinin 1,0 mg/dL. Kreatinin diulang dalam 24 jam karena zat kontras.'
+      : 'Kalium 4,1, natrium 139, kreatinin 1,0 mg/dL, glukosa 128 mg/dL.'),
+  cxr: (s) => (worse(s) ? 'Ukuran jantung normal. Edema paru mulai muncul.'
+    : fluids(s) ? 'Ukuran jantung normal. Kongesti vaskular awal setelah bolus cairan.'
+      : 'Ukuran jantung normal. Lapang paru bersih.'),
   // The echo result is the live echo caption, supplied by the case.
 };
 
 export const auscultation = {
   heart: {
-    aortic: () => 'Normal first and second sounds. No murmur at the aortic area.',
-    pulmonic: () => 'Normal first and second sounds. No murmur at the pulmonic area.',
-    tricuspid: () => 'Normal sounds. No murmur at the lower left sternal edge.',
-    mitral: (s) => (worse(s) ? 'A third heart sound and a new holosystolic murmur at the apex: the papillary muscle is ischemic.'
-      : rep(s) ? 'At the apex there is a faint fourth sound. No murmur.'
-        : 'At the apex there is a soft fourth sound. No murmur.'),
+    aortic: () => 'S1 dan S2 normal. Tidak ada bising di area aorta.',
+    pulmonic: () => 'S1 dan S2 normal. Tidak ada bising di area pulmonal.',
+    tricuspid: () => 'Bunyi normal. Tidak ada bising di tepi sternum kiri bawah.',
+    mitral: (s) => (worse(s) ? 'Bunyi jantung ketiga dan bising holosistolik baru di apeks: muskulus papilaris iskemik.'
+      : rep(s) ? 'Di apeks terdengar S4 lemah. Tidak ada bising.'
+        : 'Di apeks terdengar S4 halus. Tidak ada bising.'),
   },
   lungs: {
-    upper: (s) => (worse(s) || fluids(s) ? 'Fine crackles are heard in the upper zones.' : 'Clear in the upper zones.'),
-    lower: (s) => (worse(s) || fluids(s) ? 'Crackles at the bases.' : 'Clear at the bases.'),
+    upper: (s) => (worse(s) || fluids(s) ? 'Ronki halus di lapang atas.' : 'Lapang atas bersih.'),
+    lower: (s) => (worse(s) || fluids(s) ? 'Ronki di basal.' : 'Basal bersih.'),
   },
 };
 
-const CLEAR = 'The lungs are clear at the start and stay clear when he is treated correctly. They change only if fluid harms him or he gets much worse.';
+const CLEAR = 'Paru bersih sejak awal dan tetap bersih bila ditangani benar. Berubah hanya bila cairan membahayakan atau pasien memburuk.';
 export const unchanged = {
   'exam.lungs': CLEAR,
-  'exam.jvp': 'The neck veins are not raised at the start and stay flat when he is treated correctly. They rise only if fluid harms him or he gets much worse.',
-  'test.cxr': 'The chest X-ray is clear at the start and after correct treatment. It shows congestion only if fluid harms him or he gets much worse.',
-  'site.heart.aortic': 'Nothing is heard at the aortic area in any state of this case: the murmur of a ruptured papillary muscle is heard at the apex.',
-  'site.heart.pulmonic': 'Nothing is heard at the pulmonic area in any state of this case: the abnormal sounds are heard at the apex.',
-  'site.heart.tricuspid': 'Nothing is heard at the lower left sternal edge in any state of this case: the abnormal sounds are heard at the apex.',
+  'exam.jvp': 'Vena leher tidak meningkat sejak awal dan tetap datar bila ditangani benar. Naik hanya bila cairan membahayakan atau pasien memburuk.',
+  'test.cxr': 'Foto toraks bersih sejak awal dan setelah terapi yang benar. Tampak kongesti hanya bila cairan membahayakan atau pasien memburuk.',
+  'site.heart.aortic': 'Tidak terdengar apa pun di area aorta pada keadaan apa pun: bising ruptur muskulus papilaris terdengar di apeks.',
+  'site.heart.pulmonic': 'Tidak terdengar apa pun di area pulmonal pada keadaan apa pun: bunyi abnormal terdengar di apeks.',
+  'site.heart.tricuspid': 'Tidak terdengar apa pun di tepi sternum kiri bawah pada keadaan apa pun: bunyi abnormal terdengar di apeks.',
   'site.lungs.upper': CLEAR,
   'site.lungs.lower': CLEAR,
 };

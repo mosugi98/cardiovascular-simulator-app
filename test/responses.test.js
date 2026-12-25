@@ -162,7 +162,7 @@ test('tests that follow a trend change over time', () => {
   const later = createSim(stemi, MODES.CHALLENGE);
   advance(stemi, later, 30);
   assert.notEqual(stemi.tests.troponin(early), stemi.tests.troponin(later));
-  assert.match(stemi.tests.troponin(later), /rising/);
+  assert.match(stemi.tests.troponin(later), /naik/);
 });
 
 test('every catalog exam and test still returns text in every case at the start and after recovery', () => {

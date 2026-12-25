@@ -28,7 +28,7 @@ export function debrief(def, state) {
   const totalWeight = def.key.reduce((sum, k) => sum + k.weight, 0);
   let earned = 0;
   const keyResults = def.key.map((k) => {
-    const hit = done.find((e) => k.ids.includes(e.id));
+    const hit = done.find((e) => k.ids.includes(e.id) && !e.wrong);
     let status = 'missed';
     let credit = 0;
     if (hit) {
@@ -48,7 +48,7 @@ export function debrief(def, state) {
 
   return {
     status: state.status,
-    outcome: OUTCOME_TEXT[state.status],
+    outcome: (def.text?.outcome ?? OUTCOME_TEXT)[state.status],
     reason: state.endReason,
     score,
     breakdown: { keyScore: Math.round(keyScore), outcomeScore, harmPenalty, harmCount },

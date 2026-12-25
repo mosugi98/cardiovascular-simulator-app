@@ -16,15 +16,15 @@ const WHY = {
  * Treatment entries rated harmful for treatments that are unsafe without an indication.
  * `source` is the guideline the case rests on. Entries the case lists itself override these.
  */
-export function unindicated(source, ids = UNSAFE_UNLESS_INDICATED, harm = 0.04) {
+export function unindicated(source, ids = UNSAFE_UNLESS_INDICATED, harm = 0.04, say = null) {
   const out = {};
   for (const id of ids) {
     out[id] = {
       rating: 'harmful',
-      why: WHY[id],
+      why: say?.why[id] ?? WHY[id],
       source,
       apply: (s) => { s.severity = Math.min(1, s.severity + harm); },
-      text: `${CATALOG[id].label}. This was not indicated and the patient is worse for it.`,
+      text: say ? say.text(id) : `${CATALOG[id].label}. This was not indicated and the patient is worse for it.`,
     };
   }
   return out;

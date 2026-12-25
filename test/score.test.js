@@ -75,7 +75,7 @@ test('finishing early gives the outcome "finished" and no outcome points', () =>
   const d = debrief(def, s);
   assert.equal(d.status, 'finished');
   assert.equal(d.breakdown.outcomeScore, 0);
-  assert.match(d.outcome, /ended the case/i);
+  assert.match(d.outcome, /diakhiri/i);
 });
 
 test('score is always an integer from 0 to 100', () => {

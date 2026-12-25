@@ -12,7 +12,7 @@ test('every case describes its probandus', () => {
     assert.ok(def.person.age > 18 && ['man', 'woman'].includes(def.person.sex), def.id);
     assert.ok(['reclined', 'upright', 'flat'].includes(def.person.pose), def.id);
     assert.match(def.person.skin, /^#[0-9a-f]{6}$/i);
-    assert.ok(def.handover.length > 80 && /^Paramedic handover:/.test(def.handover), def.id);
+    assert.ok(def.handover.length > 80 && /^(Paramedic handover|Serah terima ambulans):/.test(def.handover), def.id);
     assert.ok(def.triage.level >= 1 && def.triage.level <= 5 && def.triage.label.length > 3, def.id);
     assert.equal(typeof def.look.jvp, 'function');
     assert.ok(def.speech(createSim(def, MODES.CHALLENGE)).length > 5, def.id);

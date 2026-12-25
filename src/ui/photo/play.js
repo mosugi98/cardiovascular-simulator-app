@@ -4,7 +4,7 @@ import { startTraces } from '../ecg.js';
 import { renderEcg12 } from '../ecg12.js';
 import { startEchoRenderer } from '../echo.js';
 import { createAudio } from '../audio.js';
-import { ask, suggestedQuestion } from '../history.js';
+import { answerFor } from '../history.js';
 import { createStage } from './stage.js';
 import { createSheet } from './sheet.js';
 import { createSoundscape, soundPlan } from './soundscape.js';
@@ -50,7 +50,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     if (s.status !== 'active') return;
     const r = perform(def, s, id, opts);
     if (!r.ok) { spoken = { who: 'Info', text: 'Tindakan itu tidak tersedia sekarang.' }; update(); return; }
-    const failed = /^The patient deteriorated/.test(r.entry.text ?? '');
+    const failed = r.entry.text === def.text.deteriorated;
     spoken = { who: 'Perawat', text: 'Sudah dikerjakan, Dok.' };
     const cue = id === 'ecg12' ? 'ecg' : id === 'cathLab' ? 'phone' : r.entry.kind === 'treat' ? 'drug' : null;
     if (cue) scape.cue(cue);
@@ -125,10 +125,9 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
 
   function showHistory() {
     const answer = h('p', { class: 'ph-answer', 'aria-live': 'polite' });
-    sheet.open('Anamnesis', h('div', { class: 'ph-grid' }, def.history.chips.map((id) => button(suggestedQuestion(id), () => {
-      const r = ask(def, s, suggestedQuestion(id));
-      if (!r) return;
-      if (r.understood) perform(def, s, 'history', { label: r.question, text: `${r.speaker}: ${r.text}` });
+    sheet.open('Anamnesis', h('div', { class: 'ph-grid' }, def.history.chips.map((id) => button(def.history.asks[id], () => {
+      const r = answerFor(def, s, id);
+      perform(def, s, 'history', { label: def.history.asks[id], text: `${r.speaker}: ${r.text}` });
       answer.textContent = r.text;
       update();
     }))), answer);
@@ -136,7 +135,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
 
   function showActions(title, kind) {
     sheet.open(title, h('div', { class: 'ph-grid' },
-      menuFor(mode).filter((a) => a.kind === kind).map((a) => button(a.label, () => act(a.id)))));
+      menuFor(mode).filter((a) => a.kind === kind).map((a) => button(def.labels[a.id] ?? a.label, () => act(a.id)))));
   }
 
   const endNow = () => { sheet.close(); finish(def, s); update(); };

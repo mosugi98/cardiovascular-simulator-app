@@ -274,7 +274,7 @@ QRS width factor: 2.2.
 
 **Categories:** Acute Coronary Syndrome. **Chief complaints:** Chest pain.
 
-**Patient:** 58-year-old man with 45 minutes of crushing central chest pain spreading to the left arm. He smokes and has high blood pressure. He arrived by ambulance and is sweaty and anxious.
+**Patient:** Laki-laki 58 tahun, nyeri dada tengah seperti ditindih selama 45 menit, menjalar ke lengan kiri. Perokok dengan hipertensi. Datang dengan ambulans, berkeringat dan cemas.
 
 ### Probandus and handover
 
@@ -282,9 +282,9 @@ QRS width factor: 2.2.
 | --- | --- |
 | Age and sex | 58-year-old man |
 | Bay | 9 |
-| Triage | level 2: Emergent |
+| Triage | level 2: Gawat |
 | Posture | reclined |
-| Handover | Paramedic handover: 58-year-old man with 45 minutes of crushing central chest pain that began while he carried shopping upstairs. He smokes and is treated for high blood pressure (amlodipine). No known allergies. He has not taken any aspirin. Pain 8 out of 10, sweaty and nauseated. |
+| Handover | Serah terima ambulans: laki-laki 58 tahun, nyeri dada tengah seperti ditindih selama 45 menit, mulai saat mengangkat belanjaan naik tangga. Perokok, hipertensi dengan amlodipin. Alergi tidak diketahui. Belum minum aspirin. Nyeri 8 dari 10, berkeringat dan mual. |
 
 ### Starting state
 
@@ -333,36 +333,36 @@ QRS width factor: 2.2.
 
 ### Rules
 
-- Severity (0 to 1) rises each minute by the growth rate until the artery is reopened. Aspirin multiplies the growth rate by 0.75, heparin by 0.85 and a P2Y12 inhibitor by 0.9.
-- Activating the cath lab opens the artery 30 minutes later. After that, severity falls by 0.025 per minute.
-- The patient stabilizes when the artery is open and severity is 0.2 or less. The patient dies when severity reaches 1.
-- Nitroglycerin lowers systolic pressure by 12 mmHg for 30 minutes. It adds 0.08 to severity if systolic pressure is below 100.
-- IV metoprolol is neutral unless severity is above 0.6 or systolic pressure is below 100, when it adds 0.06.
+- Keparahan (0 sampai 1) naik tiap menit sampai arteri terbuka. Aspirin mengalikan laju kenaikan dengan 0,75, heparin 0,85, dan penghambat P2Y12 0,9.
+- Setelah cath lab diaktifkan, arteri terbuka 30 menit kemudian. Sesudah itu keparahan turun 0,025 per menit.
+- Pasien stabil bila arteri terbuka dan keparahan 0,2 atau kurang. Pasien meninggal bila keparahan mencapai 1.
+- Nitrogliserin menurunkan sistolik 12 mmHg selama 30 menit, dan menambah keparahan 0,08 bila sistolik di bawah 100.
+- Metoprolol IV netral kecuali keparahan di atas 0,6 atau sistolik di bawah 100, yang menambah keparahan 0,06.
 
 ### Treatments
 
 | Treatment | Rating at start | Depends on state? | Why | Source |
 | --- | --- | --- | --- | --- |
-| Epinephrine IV | harmful | no | Epinephrine speeds the heart and raises blood pressure. It is only for cardiac arrest and a few emergencies, and is dangerous here. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Defibrillate (unsynchronized shock) | harmful | no | An unsynchronized shock is for pulseless ventricular fibrillation or tachycardia. With a pulse it can trigger a dangerous rhythm. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Adenosine rapid IV push | harmful | no | Adenosine stops the heart for a few seconds and is only for certain fast, regular rhythms. It is not indicated here. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Labetalol IV | harmful | no | Labetalol lowers blood pressure and heart rate. It is not indicated here and could drop blood pressure dangerously. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Nicardipine IV infusion | harmful | no | Nicardipine lowers blood pressure. It is not indicated here and could drop blood pressure dangerously. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Start chest compressions (CPR) | harmful | no | Chest compressions on a patient who has a pulse can injure them and are not indicated. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Aspirin 325 mg, chewed | helpful | no | Aspirin limits further clot growth in an acute heart attack. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Heparin IV (anticoagulation) | helpful | no | Anticoagulation is given alongside primary PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Ticagrelor loading dose | helpful | no | A P2Y12 inhibitor is loaded as part of dual antiplatelet therapy for PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Activate cath lab (primary PCI) | helpful | no | Primary PCI is the preferred way to reopen the artery, ideally within 90 minutes of first medical contact. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Nitroglycerin sublingual | helpful | yes, see Parameters | Nitroglycerin relieves ischemic chest pain when blood pressure is adequate. | 2021 AHA/ACC Guideline for the Evaluation and Diagnosis of Chest Pain |
-| Oxygen by mask | neutral | no | Oxygen is not needed when oxygen saturation is 90% or higher. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Metoprolol IV | neutral | yes, see Parameters | IV beta-blockers are not routine early in STEMI. Oral therapy within 24 hours is reasonable if there is no heart failure or shock. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| IV fluid bolus 500 mL | harmful | no | Extra volume raises the filling pressure of an injured left ventricle and risks pulmonary edema. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Diltiazem IV | harmful | no | Diltiazem weakens heart contraction and is not recommended after a large anterior heart attack. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Pericardiocentesis | harmful | no | There is no pericardial effusion to drain, so the procedure only adds the risk of injuring the heart. | 2015 ESC Guidelines for the Diagnosis and Management of Pericardial Diseases |
-| Synchronized cardioversion | harmful | no | He is in sinus rhythm, so a shock has no benefit and can trigger a dangerous arrhythmia. | 2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation |
-| Norepinephrine infusion | harmful | no | Vasopressors raise afterload and oxygen demand when blood pressure is not low. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Furosemide 40 mg IV | neutral | no | There is no fluid overload, so a diuretic does not help. | 2022 AHA/ACC/HFSA Guideline for the Management of Heart Failure |
-| Non-invasive ventilation (BiPAP) | neutral | no | He is not in respiratory failure. |  |
+| Epinephrine IV | harmful | no | Epinefrin mempercepat jantung dan menaikkan tekanan darah. Hanya untuk henti jantung dan sedikit kegawatan lain; berbahaya di sini. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Defibrillate (unsynchronized shock) | harmful | no | Kejut tak tersinkron untuk VF atau VT tanpa nadi. Pada pasien bernadi dapat memicu irama berbahaya. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Adenosine rapid IV push | harmful | no | Adenosin hanya untuk irama cepat teratur tertentu. Tidak diindikasikan di sini. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Labetalol IV | harmful | no | Labetalol menurunkan tekanan darah dan nadi. Tidak diindikasikan dan bisa menurunkan tekanan secara berbahaya. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Nicardipine IV infusion | harmful | no | Nikardipin menurunkan tekanan darah. Tidak diindikasikan dan bisa menurunkan tekanan secara berbahaya. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Start chest compressions (CPR) | harmful | no | Kompresi dada pada pasien bernadi dapat mencederai dan tidak diindikasikan. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Aspirin 325 mg, chewed | helpful | no | Aspirin menghambat pertumbuhan trombus pada infark akut. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Heparin IV (anticoagulation) | helpful | no | Antikoagulan diberikan bersama PCI primer. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Ticagrelor loading dose | helpful | no | Penghambat P2Y12 diberikan dosis muat sebagai bagian terapi antiplatelet ganda untuk PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Activate cath lab (primary PCI) | helpful | no | PCI primer adalah cara utama membuka arteri, idealnya dalam 90 menit sejak kontak medis pertama. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Nitroglycerin sublingual | helpful | yes, see Parameters | Nitrogliserin mengurangi nyeri iskemik bila tekanan darah cukup. | 2021 AHA/ACC Guideline for the Evaluation and Diagnosis of Chest Pain |
+| Oxygen by mask | neutral | no | Oksigen tidak diperlukan bila saturasi 90% atau lebih. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Metoprolol IV | neutral | yes, see Parameters | Penyekat beta IV tidak rutin pada awal STEMI. Terapi oral dalam 24 jam boleh bila tidak ada gagal jantung atau syok. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| IV fluid bolus 500 mL | harmful | no | Tambahan cairan menaikkan tekanan pengisian ventrikel kiri yang cedera dan berisiko edema paru. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Diltiazem IV | harmful | no | Diltiazem melemahkan kontraksi dan tidak dianjurkan pada infark anterior luas. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Pericardiocentesis | harmful | no | Tidak ada efusi perikard, jadi tindakan ini hanya menambah risiko mencederai jantung. | 2015 ESC Guidelines for the Diagnosis and Management of Pericardial Diseases |
+| Synchronized cardioversion | harmful | no | Iramanya sinus, jadi kejut listrik tidak berguna dan bisa memicu aritmia berbahaya. | 2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation |
+| Norepinephrine infusion | harmful | no | Vasopresor menaikkan afterload dan kebutuhan oksigen bila tekanan darah tidak rendah. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Furosemide 40 mg IV | neutral | no | Tidak ada kelebihan cairan, jadi diuretik tidak membantu. | 2022 AHA/ACC/HFSA Guideline for the Management of Heart Failure |
+| Non-invasive ventilation (BiPAP) | neutral | no | Pasien tidak mengalami gagal napas. |  |
 
 Treatments not listed above are rated "no effect": "This treatment is not indicated here and has no major effect on this patient."
 
@@ -372,44 +372,44 @@ Numbers in a finding are examples, because vital signs change every minute. "Fir
 
 | Exam | Finding | First seen |
 | --- | --- | --- |
-| General inspection | Anxious, pale and sweaty, clutching his chest. | after a combination of treatments, minute 18 |
-| General inspection | Grey, drenched in sweat, drowsy and in severe distress. | after a combination of treatments, minute 35 |
-| General inspection | Still pale and sweaty, but less restless. The pain has eased a little since the nitroglycerin. | after a combination of treatments, minute 9 |
-| General inspection | Comfortable, pain-free, no longer sweating. He is talking easily. | after a combination of treatments, minute 69 |
-| Listen to the heart | Regular rhythm at about 98/min. Normal first and second sounds, a soft fourth sound, no murmur. | after a combination of treatments, minute 18 |
-| Listen to the heart | Fast at about 127/min. A third heart sound (gallop) has appeared on top of the fourth sound. | after a combination of treatments, minute 35 |
-| Listen to the heart | Regular at about 118/min. The fourth sound is fainter and there is no murmur. | after a combination of treatments, minute 69 |
-| Listen to the lungs | Clear on both sides. | after a combination of treatments, minute 18 |
-| Listen to the lungs | Crackles at both lung bases. | after a combination of treatments, minute 35 |
-| Listen to the lungs | Fine crackles at both bases after the fluid bolus. | after a combination of treatments, minute 32 |
-| Check neck veins (JVP) | Neck veins are not raised. | after a combination of treatments, minute 18 |
-| Check neck veins (JVP) | Neck veins are raised, about 8 cm. | after a combination of treatments, minute 35 |
-| Check pulses and perfusion | Pulses strong and equal in both arms. Warm hands. | after a combination of treatments, minute 18 |
-| Check pulses and perfusion | Weak, fast pulses. Cold, clammy hands and feet. | after a combination of treatments, minute 35 |
-| Check pulses and perfusion | Pulses strong and equal. His blood pressure is lower since the nitroglycerin. | after a combination of treatments, minute 9 |
-| Check pulses and perfusion | Strong, regular pulses. Warm hands and feet. | after a combination of treatments, minute 69 |
+| General inspection | Cemas, pucat, berkeringat, memegang dada. | after a combination of treatments, minute 18 |
+| General inspection | Kelabu, basah oleh keringat, mengantuk, dan sangat kesakitan. | after a combination of treatments, minute 35 |
+| General inspection | Masih pucat dan berkeringat, tetapi lebih tenang. Nyeri sedikit berkurang setelah nitrogliserin. | after a combination of treatments, minute 9 |
+| General inspection | Nyaman, bebas nyeri, tidak berkeringat lagi. Bicara lancar. | after a combination of treatments, minute 69 |
+| Listen to the heart | Irama teratur, sekitar 98 x/menit. S1 dan S2 normal, S4 halus, tidak ada bising. | after a combination of treatments, minute 18 |
+| Listen to the heart | Cepat, sekitar 127 x/menit. Muncul bunyi jantung ketiga (gallop) di samping bunyi keempat. | after a combination of treatments, minute 35 |
+| Listen to the heart | Teratur, sekitar 118 x/menit. Bunyi keempat melemah, tidak ada bising. | after a combination of treatments, minute 69 |
+| Listen to the lungs | Bersih di kedua sisi. | after a combination of treatments, minute 18 |
+| Listen to the lungs | Ronki basah di kedua basal paru. | after a combination of treatments, minute 35 |
+| Listen to the lungs | Ronki halus di kedua basal setelah bolus cairan. | after a combination of treatments, minute 32 |
+| Check neck veins (JVP) | Vena leher tidak meningkat. | after a combination of treatments, minute 18 |
+| Check neck veins (JVP) | Vena leher meningkat, sekitar 8 cm. | after a combination of treatments, minute 35 |
+| Check pulses and perfusion | Nadi kuat dan sama di kedua lengan. Akral hangat. | after a combination of treatments, minute 18 |
+| Check pulses and perfusion | Nadi lemah dan cepat. Akral dingin dan lembap. | after a combination of treatments, minute 35 |
+| Check pulses and perfusion | Nadi kuat dan sama. Tekanan darah turun setelah nitrogliserin. | after a combination of treatments, minute 9 |
+| Check pulses and perfusion | Nadi kuat dan teratur. Akral hangat. | after a combination of treatments, minute 69 |
 
 ### Test results (every different result the case can produce)
 
 | Test | Result | First seen |
 | --- | --- | --- |
-| 12-lead ECG | Sinus rhythm 98/min. ST elevation of 3 to 4 mm in V1 to V4 with reciprocal ST depression in II, III and aVF. Anterior STEMI. | after a combination of treatments, minute 18 |
-| 12-lead ECG | Sinus rhythm 127/min. ST elevation of 3 to 4 mm in V1 to V4 with reciprocal ST depression in II, III and aVF. Q waves are starting to form in V1 to V3. Anterior STEMI. | after a combination of treatments, minute 35 |
-| 12-lead ECG | Sinus rhythm 118/min. ST elevation in V1 to V4 is falling, with new T wave inversion. Reperfusion pattern. | after a combination of treatments, minute 69 |
-| Troponin | Troponin I 1.02 ng/mL (normal below 0.04), rising with the time since the pain began. | after a combination of treatments, minute 18 |
-| Troponin | Troponin I 1.8 ng/mL (normal below 0.04). Still rising after reperfusion, and it should peak within hours. | after a combination of treatments, minute 69 |
-| BNP | BNP 210 pg/mL, mildly raised. | after a combination of treatments, minute 18 |
-| BNP | BNP 640 pg/mL, rising: the left ventricle is struggling. | after a combination of treatments, minute 35 |
-| BNP | BNP 420 pg/mL, higher after the fluid bolus. | after a combination of treatments, minute 32 |
-| BNP | BNP 230 pg/mL, mildly raised. It falls over days, not minutes. | after a combination of treatments, minute 69 |
-| Electrolytes and creatinine | Potassium 4.1, sodium 139, creatinine 1.0 mg/dL, glucose 128 mg/dL. | after a combination of treatments, minute 18 |
-| Electrolytes and creatinine | Potassium 4.4, bicarbonate 19 (low), creatinine 1.3 mg/dL. Lactate 3.1 mmol/L (raised). | after a combination of treatments, minute 35 |
-| Electrolytes and creatinine | Potassium 4.0, sodium 139, creatinine 1.0 mg/dL. Creatinine will be repeated in 24 hours because of the contrast dye. | after a combination of treatments, minute 69 |
-| Chest X-ray | Normal heart size. Clear lung fields. | after a combination of treatments, minute 18 |
-| Chest X-ray | Normal heart size. Pulmonary edema is developing. | after a combination of treatments, minute 35 |
-| Chest X-ray | Normal heart size. Early vascular congestion after the fluid bolus. | after a combination of treatments, minute 32 |
-| Bedside echocardiogram | Anterior wall and apex barely move. Estimated ejection fraction about 40%. No pericardial effusion. | after a combination of treatments, minute 18 |
-| Bedside echocardiogram | Anterior wall and apex still move poorly after reperfusion. Estimated ejection fraction about 40%. No pericardial effusion. | after a combination of treatments, minute 69 |
+| 12-lead ECG | Irama sinus 98 x/menit. Elevasi ST 3 sampai 4 mm di V1 sampai V4, depresi ST resiprokal di II, III, aVF. STEMI anterior. | after a combination of treatments, minute 18 |
+| 12-lead ECG | Irama sinus 127 x/menit. Elevasi ST 3 sampai 4 mm di V1 sampai V4, depresi ST resiprokal di II, III, aVF. Gelombang Q mulai terbentuk di V1 sampai V3. STEMI anterior. | after a combination of treatments, minute 35 |
+| 12-lead ECG | Irama sinus 118 x/menit. Elevasi ST di V1 sampai V4 menurun, muncul inversi T baru. Pola reperfusi. | after a combination of treatments, minute 69 |
+| Troponin | Troponin I 1.02 ng/mL (normal di bawah 0,04), naik sesuai lama sejak nyeri mulai. | after a combination of treatments, minute 18 |
+| Troponin | Troponin I 1.8 ng/mL (normal di bawah 0,04). Masih naik setelah reperfusi, puncaknya dalam hitungan jam. | after a combination of treatments, minute 69 |
+| BNP | BNP 210 pg/mL, sedikit tinggi. | after a combination of treatments, minute 18 |
+| BNP | BNP 640 pg/mL dan naik: ventrikel kiri kewalahan. | after a combination of treatments, minute 35 |
+| BNP | BNP 420 pg/mL, lebih tinggi setelah bolus cairan. | after a combination of treatments, minute 32 |
+| BNP | BNP 230 pg/mL, sedikit tinggi. Turunnya dalam hitungan hari. | after a combination of treatments, minute 69 |
+| Electrolytes and creatinine | Kalium 4,1, natrium 139, kreatinin 1,0 mg/dL, glukosa 128 mg/dL. | after a combination of treatments, minute 18 |
+| Electrolytes and creatinine | Kalium 4,4, bikarbonat 19 (rendah), kreatinin 1,3 mg/dL. Laktat 3,1 mmol/L (tinggi). | after a combination of treatments, minute 35 |
+| Electrolytes and creatinine | Kalium 4,0, natrium 139, kreatinin 1,0 mg/dL. Kreatinin diulang dalam 24 jam karena zat kontras. | after a combination of treatments, minute 69 |
+| Chest X-ray | Ukuran jantung normal. Lapang paru bersih. | after a combination of treatments, minute 18 |
+| Chest X-ray | Ukuran jantung normal. Edema paru mulai muncul. | after a combination of treatments, minute 35 |
+| Chest X-ray | Ukuran jantung normal. Kongesti vaskular awal setelah bolus cairan. | after a combination of treatments, minute 32 |
+| Bedside echocardiogram | Dinding anterior dan apeks hampir tidak bergerak. Fraksi ejeksi sekitar 40%. Tidak ada efusi perikard. | after a combination of treatments, minute 18 |
+| Bedside echocardiogram | Dinding anterior dan apeks masih hipokinetik setelah reperfusi. Fraksi ejeksi sekitar 40%. Tidak ada efusi perikard. | after a combination of treatments, minute 69 |
 
 ### Results that stay the same after correct treatment, and why
 
@@ -417,59 +417,59 @@ Every other examination finding, test result and listening site changes as the p
 
 | Result | Why it does not change |
 | --- | --- |
-| Examination: Listen to the lungs | The lungs are clear at the start and stay clear when he is treated correctly. They change only if fluid harms him or he gets much worse. |
-| Examination: Check neck veins (JVP) | The neck veins are not raised at the start and stay flat when he is treated correctly. They rise only if fluid harms him or he gets much worse. |
-| Test: Chest X-ray | The chest X-ray is clear at the start and after correct treatment. It shows congestion only if fluid harms him or he gets much worse. |
-| Listening site: heart aortic | Nothing is heard at the aortic area in any state of this case: the murmur of a ruptured papillary muscle is heard at the apex. |
-| Listening site: heart pulmonic | Nothing is heard at the pulmonic area in any state of this case: the abnormal sounds are heard at the apex. |
-| Listening site: heart tricuspid | Nothing is heard at the lower left sternal edge in any state of this case: the abnormal sounds are heard at the apex. |
-| Listening site: lungs upper | The lungs are clear at the start and stay clear when he is treated correctly. They change only if fluid harms him or he gets much worse. |
-| Listening site: lungs lower | The lungs are clear at the start and stay clear when he is treated correctly. They change only if fluid harms him or he gets much worse. |
+| Examination: Listen to the lungs | Paru bersih sejak awal dan tetap bersih bila ditangani benar. Berubah hanya bila cairan membahayakan atau pasien memburuk. |
+| Examination: Check neck veins (JVP) | Vena leher tidak meningkat sejak awal dan tetap datar bila ditangani benar. Naik hanya bila cairan membahayakan atau pasien memburuk. |
+| Test: Chest X-ray | Foto toraks bersih sejak awal dan setelah terapi yang benar. Tampak kongesti hanya bila cairan membahayakan atau pasien memburuk. |
+| Listening site: heart aortic | Tidak terdengar apa pun di area aorta pada keadaan apa pun: bising ruptur muskulus papilaris terdengar di apeks. |
+| Listening site: heart pulmonic | Tidak terdengar apa pun di area pulmonal pada keadaan apa pun: bunyi abnormal terdengar di apeks. |
+| Listening site: heart tricuspid | Tidak terdengar apa pun di tepi sternum kiri bawah pada keadaan apa pun: bunyi abnormal terdengar di apeks. |
+| Listening site: lungs upper | Paru bersih sejak awal dan tetap bersih bila ditangani benar. Berubah hanya bila cairan membahayakan atau pasien memburuk. |
+| Listening site: lungs lower | Paru bersih sejak awal dan tetap bersih bila ditangani benar. Berubah hanya bila cairan membahayakan atau pasien memburuk. |
 
 ### Exams and tests rated helpful
 
 | Action | Why | Source |
 | --- | --- | --- |
-| 12-lead ECG | The 12-lead ECG makes the diagnosis and starts reperfusion. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Troponin | Troponin supports the diagnosis, but it must not delay reperfusion. | 2021 AHA/ACC Guideline for the Evaluation and Diagnosis of Chest Pain |
-| Listen to the lungs | Checking for pulmonary edema affects drug choices. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Listen to the heart | Listening for a new murmur or gallop shows mechanical complications. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| 12-lead ECG | EKG 12 sadapan menegakkan diagnosis dan memulai reperfusi. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Troponin | Troponin mendukung diagnosis, tetapi tidak boleh menunda reperfusi. | 2021 AHA/ACC Guideline for the Evaluation and Diagnosis of Chest Pain |
+| Listen to the lungs | Ada tidaknya edema paru memengaruhi pilihan obat. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Listen to the heart | Bising baru atau gallop menunjukkan komplikasi mekanik. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
 
 ### Key actions (scored)
 
 | Key action | Satisfied by | Weight | Deadline (min) | Why | Source |
 | --- | --- | --- | --- | --- | --- |
-| Get a 12-lead ECG | 12-lead ECG | 20 | 10 | The ECG should be done and read within 10 minutes of arrival. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Give aspirin | Aspirin 325 mg, chewed | 15 | 15 | Aspirin should be given early. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Activate the cath lab for primary PCI | Activate cath lab (primary PCI) | 35 | 20 | Reperfusion is the treatment that changes the outcome, and delay costs heart muscle. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Give heparin | Heparin IV (anticoagulation) | 10 | 30 | Anticoagulation supports PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Load a P2Y12 inhibitor | Ticagrelor loading dose | 10 | 30 | Dual antiplatelet therapy supports PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
-| Give nitroglycerin for pain | Nitroglycerin sublingual | 10 | 30 | It relieves ischemic pain while blood pressure is adequate. | 2021 AHA/ACC Guideline for the Evaluation and Diagnosis of Chest Pain |
+| Rekam EKG 12 sadapan | 12-lead ECG | 20 | 10 | EKG harus direkam dan dibaca dalam 10 menit sejak datang. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Beri aspirin | Aspirin 325 mg, chewed | 15 | 15 | Aspirin diberikan sedini mungkin. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Aktifkan cath lab untuk PCI primer | Activate cath lab (primary PCI) | 35 | 20 | Reperfusi adalah terapi yang mengubah luaran, dan penundaan mengorbankan otot jantung. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Beri heparin | Heparin IV (anticoagulation) | 10 | 30 | Antikoagulan menunjang PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Muat penghambat P2Y12 | Ticagrelor loading dose | 10 | 30 | Terapi antiplatelet ganda menunjang PCI. | 2013 ACCF/AHA Guideline for the Management of ST-Elevation Myocardial Infarction |
+| Beri nitrogliserin untuk nyeri | Nitroglycerin sublingual | 10 | 30 | Mengurangi nyeri iskemik selama tekanan darah cukup. | 2021 AHA/ACC Guideline for the Evaluation and Diagnosis of Chest Pain |
 
-### History answers (spoken by the patient)
+### History answers (spoken by the pasien)
 
 | Topic | Answer | First seen |
 | --- | --- | --- |
-| complaint | I have a crushing pain in the middle of my chest. | after a combination of treatments, minute 18 |
-| onset | About 45 minutes ago. I was carrying shopping up the stairs. | after a combination of treatments, minute 18 |
-| severity | 8 out of 10. | after a combination of treatments, minute 18 |
-| severity | It is down to a 2 out of 10 now. | after a combination of treatments, minute 69 |
-| location | Right in the middle of my chest, behind the breastbone. | after a combination of treatments, minute 18 |
-| quality | Like a heavy weight, or a tight band squeezing me. | after a combination of treatments, minute 18 |
-| radiation | It goes into my left arm and my jaw. | after a combination of treatments, minute 18 |
-| provoking | It came on with the stairs. It has not eased with rest. | after a combination of treatments, minute 18 |
-| sweating | Yes, I am drenched. | after a combination of treatments, minute 18 |
-| nausea | I feel sick, but I have not vomited. | after a combination of treatments, minute 18 |
-| breathless | A little. I cannot take a deep breath. | after a combination of treatments, minute 18 |
-| syncope | No, but I feel faint. | after a combination of treatments, minute 18 |
-| prior | I get a tightness on stairs sometimes, but never like this. | after a combination of treatments, minute 18 |
-| pmh | High blood pressure and high cholesterol. No heart problems that I know of. | after a combination of treatments, minute 18 |
-| meds | Amlodipine for my blood pressure. Nothing else. | after a combination of treatments, minute 18 |
-| adherence | I take them most days. | after a combination of treatments, minute 18 |
-| allergies | None that I know of. | after a combination of treatments, minute 18 |
-| family | My father had a heart attack at 55. | after a combination of treatments, minute 18 |
-| social | I smoke 20 a day. A few beers at the weekend. No drugs. | after a combination of treatments, minute 18 |
-| lastmeal | Breakfast, about four hours ago. | after a combination of treatments, minute 18 |
+| complaint | Nyeri sekali di tengah dada, Dok. | after a combination of treatments, minute 18 |
+| onset | Kira-kira 45 menit lalu, waktu angkat belanjaan naik tangga. | after a combination of treatments, minute 18 |
+| severity | 8 dari 10, Dok. | after a combination of treatments, minute 18 |
+| severity | Sekarang tinggal 2 dari 10. | after a combination of treatments, minute 69 |
+| location | Di tengah dada, di belakang tulang dada. | after a combination of treatments, minute 18 |
+| quality | Seperti ditindih beban berat. | after a combination of treatments, minute 18 |
+| radiation | Ke lengan kiri dan rahang. | after a combination of treatments, minute 18 |
+| provoking | Muncul waktu naik tangga, istirahat tidak hilang. | after a combination of treatments, minute 18 |
+| sweating | Iya, basah semua. | after a combination of treatments, minute 18 |
+| nausea | Mual, tapi belum muntah. | after a combination of treatments, minute 18 |
+| breathless | Sedikit. Susah tarik napas dalam. | after a combination of treatments, minute 18 |
+| syncope | Tidak, tapi rasanya mau pingsan. | after a combination of treatments, minute 18 |
+| prior | Kadang sesak di dada kalau naik tangga, tapi tidak seberat ini. | after a combination of treatments, minute 18 |
+| pmh | Darah tinggi dan kolesterol. Jantung belum pernah. | after a combination of treatments, minute 18 |
+| meds | Amlodipin saja untuk darah tinggi. | after a combination of treatments, minute 18 |
+| adherence | Hampir tiap hari diminum. | after a combination of treatments, minute 18 |
+| allergies | Setahu saya tidak ada. | after a combination of treatments, minute 18 |
+| family | Ayah saya serangan jantung umur 55. | after a combination of treatments, minute 18 |
+| social | Rokok 20 batang sehari. Tidak pakai narkoba. | after a combination of treatments, minute 18 |
+| lastmeal | Sarapan, sekitar empat jam lalu. | after a combination of treatments, minute 18 |
 
 ### What you hear at each listening site
 
@@ -477,25 +477,25 @@ The learner presses a site with the stethoscope. A site with no finding of its o
 
 | Site | Finding | First seen |
 | --- | --- | --- |
-| heart: aortic | Normal first and second sounds. No murmur at the aortic area. | after a combination of treatments, minute 18 |
-| heart: pulmonic | Normal first and second sounds. No murmur at the pulmonic area. | after a combination of treatments, minute 18 |
-| heart: tricuspid | Normal sounds. No murmur at the lower left sternal edge. | after a combination of treatments, minute 18 |
-| heart: mitral | At the apex there is a soft fourth sound. No murmur. | after a combination of treatments, minute 18 |
-| heart: mitral | A third heart sound and a new holosystolic murmur at the apex: the papillary muscle is ischemic. | after a combination of treatments, minute 35 |
-| heart: mitral | At the apex there is a faint fourth sound. No murmur. | after a combination of treatments, minute 69 |
-| lungs: upper | Clear in the upper zones. | after a combination of treatments, minute 18 |
-| lungs: upper | Fine crackles are heard in the upper zones. | after a combination of treatments, minute 35 |
-| lungs: lower | Clear at the bases. | after a combination of treatments, minute 18 |
-| lungs: lower | Crackles at the bases. | after a combination of treatments, minute 35 |
+| heart: aortic | S1 dan S2 normal. Tidak ada bising di area aorta. | after a combination of treatments, minute 18 |
+| heart: pulmonic | S1 dan S2 normal. Tidak ada bising di area pulmonal. | after a combination of treatments, minute 18 |
+| heart: tricuspid | Bunyi normal. Tidak ada bising di tepi sternum kiri bawah. | after a combination of treatments, minute 18 |
+| heart: mitral | Di apeks terdengar S4 halus. Tidak ada bising. | after a combination of treatments, minute 18 |
+| heart: mitral | Bunyi jantung ketiga dan bising holosistolik baru di apeks: muskulus papilaris iskemik. | after a combination of treatments, minute 35 |
+| heart: mitral | Di apeks terdengar S4 lemah. Tidak ada bising. | after a combination of treatments, minute 69 |
+| lungs: upper | Lapang atas bersih. | after a combination of treatments, minute 18 |
+| lungs: upper | Ronki halus di lapang atas. | after a combination of treatments, minute 35 |
+| lungs: lower | Basal bersih. | after a combination of treatments, minute 18 |
+| lungs: lower | Ronki di basal. | after a combination of treatments, minute 35 |
 
 ### What the patient says (every line)
 
 | Line | First seen |
 | --- | --- |
-| It feels like an elephant is sitting on my chest. | after a combination of treatments, minute 18 |
-| The pressure is getting worse. I feel sick. | after a combination of treatments, minute 25 |
-| I feel like I am going to pass out. | after a combination of treatments, minute 35 |
-| The pain is much better. Thank you. | after a combination of treatments, minute 69 |
+| Dada saya seperti ditindih gajah, Dok. | after a combination of treatments, minute 18 |
+| Makin berat, Dok. Saya mual. | after a combination of treatments, minute 25 |
+| Dok, saya seperti mau pingsan. | after a combination of treatments, minute 35 |
+| Nyerinya jauh berkurang, Dok. Terima kasih. | after a combination of treatments, minute 69 |
 
 ### Echocardiogram (every state the case can show)
 
@@ -503,8 +503,8 @@ Size values are multiples of normal (1 is normal). Ejection fraction is the frac
 
 | Ejection fraction | LV size | LA size | Wall thickness | Effusion | RV collapse | Mitral regurgitation | Weak wall | Caption | First seen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.4 | 1 | 1 | 1 | 0 | false | false | anterior-apex | Anterior wall and apex barely move. Estimated ejection fraction about 40%. No pericardial effusion. | after a combination of treatments, minute 18 |
-| 0.4 | 1 | 1 | 1 | 0 | false | false | anterior-apex | Anterior wall and apex still move poorly after reperfusion. Estimated ejection fraction about 40%. No pericardial effusion. | after a combination of treatments, minute 69 |
+| 0.4 | 1 | 1 | 1 | 0 | false | false | anterior-apex | Dinding anterior dan apeks hampir tidak bergerak. Fraksi ejeksi sekitar 40%. Tidak ada efusi perikard. | after a combination of treatments, minute 18 |
+| 0.4 | 1 | 1 | 1 | 0 | false | false | anterior-apex | Dinding anterior dan apeks masih hipokinetik setelah reperfusi. Fraksi ejeksi sekitar 40%. Tidak ada efusi perikard. | after a combination of treatments, minute 69 |
 
 ### What the patient looks like (every feature the case can show)
 

@@ -71,7 +71,7 @@ test('every case answers the core topics and has suggested questions that exist'
       assert.ok(def.history.answers[id] !== undefined, `${def.id} answers ${id}`);
       assert.ok(answerFor(def, s, id).text.length >= 4, `${def.id} ${id}`);
     }
-    assert.ok(['Patient', 'Paramedic'].includes(def.history.speaker), def.id);
+    assert.ok(['Patient', 'Paramedic', 'Pasien'].includes(def.history.speaker), def.id);
     assert.ok(def.history.chips.length >= 5, `${def.id} has suggested questions`);
     for (const c of def.history.chips) assert.ok(INTENTS.some((i) => i.id === c), `${def.id} chip ${c}`);
   }
