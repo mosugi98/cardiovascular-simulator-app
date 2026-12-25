@@ -763,3 +763,6 @@ function renderDebrief(def, mode, s) {
 }
 
 route();
+
+// Offline use. A browser or sandbox that does not allow a service worker simply stays online-only.
+try { navigator.serviceWorker?.register('sw.js').catch(() => {}); } catch { /* not allowed here */ }
