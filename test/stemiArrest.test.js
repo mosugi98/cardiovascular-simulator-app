@@ -24,7 +24,7 @@ test('severity 1 starts a shockable arrest instead of ending the case, when the 
   assert.equal(s.rhythm, 'vf');
   assert.equal(s.vitals.hr, 0);
   assert.equal(pickScene(s, { attached: true }), 'B3');
-  resus(def, s, 'cpr');
+  resus(def, s, 'cpr', advance);
   assert.equal(pickScene(s, { attached: true }), 'C1');
   assert.ok(soundPlan(s, { attached: true }).cpr);
   assert.equal(soundPlan(s, { attached: true }).groan, false);
@@ -40,11 +40,11 @@ test('a long wait stops at the minute the arrest starts', () => {
 
 test('early CPR and defibrillation bring back a pulse on the second shock', () => {
   const s = arrest();
-  resus(def, s, 'cpr');
+  resus(def, s, 'cpr', advance);
   resus(def, s, 'shock');
   assert.ok(inArrest(s));
   assert.match(resus(def, s, 'shock'), /RJP/); // no second shock without a cycle of CPR
-  resus(def, s, 'cpr');
+  resus(def, s, 'cpr', advance);
   resus(def, s, 'shock');
   assert.ok(!inArrest(s));
   assert.equal(s.rhythm, 'sinus');
@@ -52,11 +52,24 @@ test('early CPR and defibrillation bring back a pulse on the second shock', () =
   assert.equal(pickScene(s, { attached: true }), 'C2');
 });
 
+test('with a running clock a second shock waits for the two minutes of CPR to pass', () => {
+  const s = arrest();
+  resus(def, s, 'cpr');
+  resus(def, s, 'shock'); // the first shock needs no full cycle
+  resus(def, s, 'cpr');
+  assert.match(resus(def, s, 'shock'), /RJP/);
+  assert.match(resus(def, s, 'cpr'), /masih berjalan/);
+  assert.ok(inArrest(s));
+  advance(def, s, 2);
+  resus(def, s, 'shock');
+  assert.ok(!inArrest(s));
+});
+
 test('a late resuscitation also needs epinephrine, and none at all ends in death', () => {
   const s = arrest();
-  advance(def, s, 4); // past the window for an early shock
-  resus(def, s, 'cpr');
-  for (let i = 0; i < 2; i++) { resus(def, s, 'shock'); resus(def, s, 'cpr'); }
+  advance(def, s, 2); // with the CPR cycle, the first shock comes too late to count as early
+  resus(def, s, 'cpr', advance);
+  for (let i = 0; i < 2; i++) { resus(def, s, 'shock'); resus(def, s, 'cpr', advance); }
   assert.ok(inArrest(s));
   resus(def, s, 'epinephrine');
   resus(def, s, 'shock');

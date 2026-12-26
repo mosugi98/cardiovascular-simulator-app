@@ -62,7 +62,7 @@ export const FAMILY = Object.freeze([
 
 /** The wife's question that is waiting for an answer, or null. */
 export function pendingFamily(s) {
-  if (s.status === 'dead') return null;
+  if (s.status === 'dead' || (s.flags.arrest && !s.flags.arrest.rosc)) return null; // no questions over an arrest
   const answered = s.flags.answered ?? [];
   return FAMILY.find((m) => !answered.includes(m.id) && m.when(s)) ?? null;
 }

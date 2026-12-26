@@ -29,6 +29,13 @@ test('the family asks at least three times over a case, each question once', () 
   assert.deepEqual(asked, ['arrival', 'ecg', 'after']);
 });
 
+test('the family does not ask anything while the team is resuscitating', () => {
+  const s = fresh();
+  perform(def, s, 'ecg12');
+  s.flags.arrest = { rosc: false };
+  assert.equal(pendingFamily(s), null);
+});
+
 test('the artery is not opened until consent is given, when consent is asked for', () => {
   const s = fresh();
   s.flags.needConsent = true;

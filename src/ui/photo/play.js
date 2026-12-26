@@ -8,7 +8,7 @@ import { answerFor } from '../history.js';
 import { createStage } from './stage.js';
 import { createSheet } from './sheet.js';
 import { createSoundscape, soundPlan } from './soundscape.js';
-import { resus, inArrest } from '../../cases/stemiArrest.js';
+import { resus, inArrest, cprRunning } from '../../cases/stemiArrest.js';
 
 const audio = createAudio();
 
@@ -28,6 +28,10 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
   let lastLine = '';
   let doneTimer = null;
   let hushTimer = null;
+  let paused = false;
+  let wasRunning = false; // a CPR cycle was running at the last update
+  let arrested = false;
+  const arrestLine = h('p', { class: 'ph-answer', 'aria-live': 'polite' });
   const clock = h('span', { class: 'ph-clock' });
   const stage = createStage(def.photo, pick);
 
@@ -39,12 +43,23 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     stage.setMonitor(def.photo.monitorScreen(code), ui.attached
       ? `${Math.round(s.vitals.hr)}  ${Math.round(s.vitals.spo2)}%\n${Math.round(s.vitals.sbp)}/${Math.round(s.vitals.dbp)}` : '');
     clock.textContent = `Menit ${Math.floor(s.t)}`;
+    // With a running clock: show the arrest at once, and say when the two minutes are up.
+    if (mode === MODES.CHALLENGE) {
+      if (inArrest(s) && !arrested && sheet.el.open) sheet.close();
+      if (inArrest(s) && wasRunning && !cprRunning(s)) {
+        spoken = { who: 'Perawat', text: 'Dua menit, Dok. Cek irama: masih VF.' };
+        arrestLine.textContent = spoken.text;
+      }
+      arrested = inArrest(s);
+      wasRunning = cprRunning(s);
+    }
     const line = def.photo.patientLine(s);
     if (line !== lastLine) { lastLine = line; spoken = null; }
     // Unprompted: the nurse reports a change first, then the wife asks.
     const alert = def.team.nurseAlert(s, seen);
     const family = def.team.pendingFamily(s);
-    if (alert) spoken = { who: 'Perawat', text: alert };
+    // What the nurse reports stays up for a moment, also when the clock runs by itself.
+    if (alert) { spoken = { who: 'Perawat', text: alert }; holdUntil = performance.now() + 5000; }
     else if (family && family.id !== asked && performance.now() >= holdUntil) { asked = family.id; spoken = { who: 'Istri', text: family.ask }; }
     ask.hidden = !family && !needsConsent();
     ask.textContent = consentDue() || !family ? '✍️ Minta persetujuan' : '💬 Jawab istri';
@@ -256,8 +271,9 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
       else sheet.close();
     };
     const a = s.flags.arrest;
+    arrestLine.textContent = said || 'Tidak ada nadi, Dok!';
     sheet.open('Henti jantung: VF',
-      h('p', { class: 'ph-answer', 'aria-live': 'polite' }, said || 'Tidak ada nadi, Dok!'),
+      arrestLine,
       h('div', { class: 'ph-grid' },
         button(a.cprAt == null ? 'Mulai RJP' : 'RJP 2 menit', () => step('cpr'), 'primary'),
         button('⚡ Kejut 200 J', () => step('shock'), 'danger'),
@@ -283,6 +299,17 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
 
   const ask = h('button', { type: 'button', class: 'primary ph-ask', onClick: answerFamily });
 
+  /** Challenge mode can be paused. The dialog covers everything, so nothing can be done while the clock stands. */
+  function pause() {
+    if (s.status !== 'active') return;
+    paused = true;
+    clearTimeout(hushTimer);
+    scape.setMuted(true);
+    audio.stop();
+    sheet.open('Dijeda', h('p', {}, 'Waktu berhenti.'), button('▶ Lanjutkan', () => sheet.close(), 'primary'));
+    sheet.onClose(() => { paused = false; scape.setMuted(audio.muted); });
+  }
+
   const help = h('button', { type: 'button', 'aria-pressed': 'false', onClick: () => {
     const on = stage.el.classList.toggle('ph-help');
     help.setAttribute('aria-pressed', String(on));
@@ -301,7 +328,7 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     h('div', { class: 'ph-hud' },
       button('Keluar', onLeave), clock, help, mute,
       button('📞 Cath lab', callCathLab),
-      mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : null,
+      mode === MODES.LEARNING ? button('Tunggu 5 mnt', () => act('wait')) : button('⏸ Jeda', pause),
       button('Selesai', askFinish, 'danger')),
     codeButton,
     ask,
@@ -314,7 +341,9 @@ export function renderPhotoPlay(def, mode, { show, onDone, onLeave }) {
     const now = performance.now();
     const dt = (now - last) / 1000;
     last = now;
-    if (s.status === 'active' && !document.hidden) { advance(def, s, Math.min(dt, 1) * CHALLENGE_SIM_MIN_PER_SEC); update(); }
+    // A cardiac arrest runs at half speed: the steps are counted in minutes, too fast to tap at the usual pace.
+    const rate = CHALLENGE_SIM_MIN_PER_SEC * (inArrest(s) ? 0.5 : 1);
+    if (s.status === 'active' && !paused && !document.hidden) { advance(def, s, Math.min(dt, 1) * rate); update(); }
   }, 200) : null;
 
   scape.setMuted(audio.muted);
